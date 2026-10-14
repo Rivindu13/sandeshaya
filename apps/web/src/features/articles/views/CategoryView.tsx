@@ -1,0 +1,59 @@
+import React from "react";
+import { notFound } from "next/navigation";
+import { CATEGORY_MAP } from "@/constants/categories";
+import { getArticlesByCategory, getMostReadArticles } from "../queries/articleQueries";
+import { ArticleCard } from "../components/ArticleCard";
+import { MostReadSidebar } from "../components/MostReadSidebar";
+import { EditorialLayoutGrid } from "@/design-system/primitives/Grid";
+
+export interface CategoryViewProps {
+  slug: string;
+}
+
+export const CategoryView: React.FC<CategoryViewProps> = async ({ slug }) => {
+  const category = CATEGORY_MAP.get(slug);
+
+  if (!category) {
+    notFound();
+  }
+
+  const [articles, mostRead] = await Promise.all([
+    getArticlesByCategory(slug),
+    getMostReadArticles(5),
+  ]);
+
+  const mainContent =
+    articles.length === 0 ? (
+      <div className="rounded-lg border border-border bg-card p-12 text-center text-muted-foreground">
+        මෙම අංශය සඳහා මෙතෙක් පුවත් පළවී නොමැත.
+      </div>
+    ) : (
+      <div className="space-y-4">
+        {articles.map((article) => (
+          <ArticleCard key={article.id} article={article} variant="horizontal" />
+        ))}
+      </div>
+    );
+
+  return (
+    <div className="space-y-6">
+      {/* Category Header */}
+      <div className="border-b border-border pb-6">
+        <span className="text-xs font-bold uppercase tracking-widest text-primary">
+          පුවත් අංශය (Category)
+        </span>
+        <h1 className="mt-1 text-3xl sm:text-4xl font-extrabold text-foreground">
+          {category.nameSinhala} ({category.name})
+        </h1>
+        <p className="mt-2 text-sm text-muted-foreground">{category.description}</p>
+      </div>
+
+      <div className="pt-2">
+        <EditorialLayoutGrid
+          main={mainContent}
+          rail={<MostReadSidebar articles={mostRead} />}
+        />
+      </div>
+    </div>
+  );
+};

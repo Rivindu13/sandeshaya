@@ -1,26 +1,208 @@
 @import "tailwindcss";
 
+/* ==========================================================================
+   Sandeshaya Design System — CSS Tokens & Theme Foundations
+   ========================================================================== */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Brand Crimson Palette */
+  --color-brand-primary: #b91c1c;
+  --color-brand-primary-hover: #991b1b;
+  --color-brand-primary-active: #7f1d1d;
+  --color-brand-primary-subtle: #fee2e2;
+
+  /* Neutrals & Surfaces */
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+
+  /* Semantics */
+  --primary: var(--color-brand-primary);
+  --primary-foreground: #ffffff;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #1e293b;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #fee2e2;
+  --accent-foreground: #991b1b;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: var(--color-brand-primary);
+
+  /* News Category Signatures */
+  --category-politics: #b91c1c;
+  --category-economy: #1d4ed8;
+  --category-sports: #047857;
+  --category-technology: #0891b2;
+  --category-world: #475569;
+  --category-entertainment: #d97706;
+  --category-editorial: #831843;
+
+  /* Typography Scales */
+  --font-sans:
+    var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Noto Sans Sinhala", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+
+  /* Radii */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 9999px;
+  --radius: var(--radius-md);
+
+  /* Transitions */
+  --transition-fast: 100ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 300ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 @theme inline {
+  --color-brand-primary: var(--color-brand-primary);
+  --color-brand-primary-hover: var(--color-brand-primary-hover);
+  --color-brand-primary-active: var(--color-brand-primary-active);
+  --color-brand-primary-subtle: var(--color-brand-primary-subtle);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-cat-politics: var(--category-politics);
+  --color-cat-economy: var(--category-economy);
+  --color-cat-sports: var(--category-sports);
+  --color-cat-technology: var(--category-technology);
+  --color-cat-world: var(--category-world);
+  --color-cat-entertainment: var(--category-entertainment);
+  --color-cat-editorial: var(--category-editorial);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --color-brand-primary: #dc2626;
+    --color-brand-primary-hover: #ef4444;
+    --color-brand-primary-active: #b91c1c;
+    --color-brand-primary-subtle: #450a0a;
+
+    --background: #090d16;
+    --foreground: #f8fafc;
+    --card: #111827;
+    --card-foreground: #f8fafc;
+    --popover: #111827;
+    --popover-foreground: #f8fafc;
+    --primary: var(--color-brand-primary);
+    --primary-foreground: #ffffff;
+    --secondary: #1f2937;
+    --secondary-foreground: #f8fafc;
+    --muted: #1e293b;
+    --muted-foreground: #94a3b8;
+    --accent: #37181d;
+    --accent-foreground: #fca5a5;
+    --destructive: #7f1d1d;
+    --destructive-foreground: #ffffff;
+    --border: #1f2937;
+    --input: #1f2937;
+    --ring: #dc2626;
   }
 }
+
+/* ==========================================================================
+   Base Elements & Accessible Focus
+   ========================================================================== */
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Accessible focus ring */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Typography Foundation Utilities */
+.typography-display {
+  font-size: 2.25rem;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+@media (min-width: 640px) {
+  .typography-display {
+    font-size: 3rem;
+  }
+}
+
+.typography-h1 {
+  font-size: 1.875rem;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.typography-h2 {
+  font-size: 1.5rem;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.typography-h3 {
+  font-size: 1.25rem;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+.typography-body-lg {
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.typography-body {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.typography-caption {
+  font-size: 0.75rem;
+  line-height: 1.33;
+  color: var(--muted-foreground);
+}
+
+.typography-micro {
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }

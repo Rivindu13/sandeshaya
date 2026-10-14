@@ -3,6 +3,7 @@
 Infrastructure-as-code and deployment configuration will be added after the hosting provider is confirmed.
 
 Required environments:
+
 - development
 - staging
 - production

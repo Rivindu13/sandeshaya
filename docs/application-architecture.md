@@ -434,102 +434,102 @@ sequenceDiagram
 
 ## 5. Design Patterns — Justified Usage
 
-| Pattern | Location | Justification |
-|---|---|---|
-| **Repository** | `features/*/queries/*.ts` | Isolates Drizzle queries from feature/view logic. Testable with a mock DB; swappable if a cache layer is added later. Feature code calls `getArticleBySlug()`, not raw SQL. |
-| **Adapter** | `packages/media` — `MediaAdapter` interface + `S3Adapter` | The project README states explicitly: *"Keep the storage provider behind a small application interface."* The interface is declared once; the concrete S3 implementation is injected via `lib/media-client.ts`. A switch to R2 or B2 requires changing only the adapter file. |
-| **Server Actions as typed Commands** | `features/*/actions/*.ts` | Each action is named by intent (`publishArticle`, `submitForReview`) — not generic CRUD. Built-in CSRF safety, TypeScript end-to-end, co-located with the domain. Eliminates a separate REST API surface for mutations. |
-| **View / Component split** | `features/*/views/` vs `features/*/components/` | Views = RSC page assemblies that fetch data and compose layout. Components = display units with no data-fetching. Keeps page files thin (~10 lines), components independently testable. |
-| **Composition via Layout Route Groups** | `(public)/layout.tsx`, `(admin)/layout.tsx` | Each group gets its own shell (SiteLayout vs AdminLayout) without prop drilling or conditional rendering. Auth guard logic lives in the admin layout, not spread across pages. |
-| **Optimistic UI** | `LikeButton` + `useOptimisticLike` | React 19 `useOptimistic` — likes and view counts update immediately. Server Action reconciles real count. Improves perceived performance for high-frequency, low-stakes interactions. |
-| **Graceful Degradation** | `WeatherCard`, `AdBanner` | WEATHER-01 requires homepage not to break on weather outage. RSC `try/catch` returns `null` on failure; component renders nothing or a fallback — homepage is never broken. |
-| **Validated Env at startup** | `packages/config/src/env.ts` (Zod) | App refuses to start with a missing/malformed env var. Eliminates a whole class of "works locally, fails in production" deployment bugs. |
-| **Typed Route Constants** | `constants/routes.ts` | All `href` values come from one typed object. Prevents silent broken links when a route slug changes, caught by TypeScript. |
+| Pattern                                 | Location                                                  | Justification                                                                                                                                                                                                                                                                 |
+| --------------------------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Repository**                          | `features/*/queries/*.ts`                                 | Isolates Drizzle queries from feature/view logic. Testable with a mock DB; swappable if a cache layer is added later. Feature code calls `getArticleBySlug()`, not raw SQL.                                                                                                   |
+| **Adapter**                             | `packages/media` — `MediaAdapter` interface + `S3Adapter` | The project README states explicitly: _"Keep the storage provider behind a small application interface."_ The interface is declared once; the concrete S3 implementation is injected via `lib/media-client.ts`. A switch to R2 or B2 requires changing only the adapter file. |
+| **Server Actions as typed Commands**    | `features/*/actions/*.ts`                                 | Each action is named by intent (`publishArticle`, `submitForReview`) — not generic CRUD. Built-in CSRF safety, TypeScript end-to-end, co-located with the domain. Eliminates a separate REST API surface for mutations.                                                       |
+| **View / Component split**              | `features/*/views/` vs `features/*/components/`           | Views = RSC page assemblies that fetch data and compose layout. Components = display units with no data-fetching. Keeps page files thin (~10 lines), components independently testable.                                                                                       |
+| **Composition via Layout Route Groups** | `(public)/layout.tsx`, `(admin)/layout.tsx`               | Each group gets its own shell (SiteLayout vs AdminLayout) without prop drilling or conditional rendering. Auth guard logic lives in the admin layout, not spread across pages.                                                                                                |
+| **Optimistic UI**                       | `LikeButton` + `useOptimisticLike`                        | React 19 `useOptimistic` — likes and view counts update immediately. Server Action reconciles real count. Improves perceived performance for high-frequency, low-stakes interactions.                                                                                         |
+| **Graceful Degradation**                | `WeatherCard`, `AdBanner`                                 | WEATHER-01 requires homepage not to break on weather outage. RSC `try/catch` returns `null` on failure; component renders nothing or a fallback — homepage is never broken.                                                                                                   |
+| **Validated Env at startup**            | `packages/config/src/env.ts` (Zod)                        | App refuses to start with a missing/malformed env var. Eliminates a whole class of "works locally, fails in production" deployment bugs.                                                                                                                                      |
+| **Typed Route Constants**               | `constants/routes.ts`                                     | All `href` values come from one typed object. Prevents silent broken links when a route slug changes, caught by TypeScript.                                                                                                                                                   |
 
 ---
 
 ## 6. Route Map
 
-| Route | RSC or Client | Auth Required | Requirements |
-|---|---|---|---|
-| `/` | RSC | No | NEWS-01, NEWS-03, WEATHER-01 |
-| `/category/[slug]` | RSC | No | NEWS-01 |
-| `/article/[slug]` | RSC + Client islands | No | SEO-01, ENG-01, SHARE-01, CMS-03 |
-| `/search` | RSC + Client input | No | — |
-| `/admin/login` | Client | No | AUTH-01–03 |
-| `/admin` | RSC | Admin or Editor | — |
-| `/admin/articles` | RSC | Admin or Editor | CMS-01 |
-| `/admin/articles/[id]` | Client-heavy (Tiptap) | Admin or Editor | CMS-01–03, MEDIA-01 |
-| `/admin/media` | RSC + Client uploader | Admin or Editor | MEDIA-01, MEDIA-02 |
-| `/admin/ticker` | RSC + Client form | Admin only | NEWS-03 |
-| `/admin/ads` | RSC + Client form | Admin only | ADS-01 |
+| Route                  | RSC or Client         | Auth Required   | Requirements                     |
+| ---------------------- | --------------------- | --------------- | -------------------------------- |
+| `/`                    | RSC                   | No              | NEWS-01, NEWS-03, WEATHER-01     |
+| `/category/[slug]`     | RSC                   | No              | NEWS-01                          |
+| `/article/[slug]`      | RSC + Client islands  | No              | SEO-01, ENG-01, SHARE-01, CMS-03 |
+| `/search`              | RSC + Client input    | No              | —                                |
+| `/admin/login`         | Client                | No              | AUTH-01–03                       |
+| `/admin`               | RSC                   | Admin or Editor | —                                |
+| `/admin/articles`      | RSC                   | Admin or Editor | CMS-01                           |
+| `/admin/articles/[id]` | Client-heavy (Tiptap) | Admin or Editor | CMS-01–03, MEDIA-01              |
+| `/admin/media`         | RSC + Client uploader | Admin or Editor | MEDIA-01, MEDIA-02               |
+| `/admin/ticker`        | RSC + Client form     | Admin only      | NEWS-03                          |
+| `/admin/ads`           | RSC + Client form     | Admin only      | ADS-01                           |
 
 ---
 
 ## 7. State Management
 
-| Concern | Tool | Rationale |
-|---|---|---|
-| Server/database data on public pages | React Server Components + `revalidate` | Zero client bundle; ideal for SEO; no hooks needed |
-| Article / CMS mutations | Next.js Server Actions | Typed, CSRF-safe, co-located with domain |
-| Form state (login, article, ticker) | React Hook Form + Zod | Uncontrolled inputs, schema shared client + server |
-| Auth session | Auth.js `useSession` | Single source of truth |
-| Optimistic likes/bookmarks | React 19 `useOptimistic` | Built-in; no library needed |
-| Mobile drawer open/close | `useState` in `MobileDrawer` | Purely local UI state |
-| Global client store | **None at project start** | Add Zustand only if genuinely cross-component client state emerges |
+| Concern                              | Tool                                   | Rationale                                                          |
+| ------------------------------------ | -------------------------------------- | ------------------------------------------------------------------ |
+| Server/database data on public pages | React Server Components + `revalidate` | Zero client bundle; ideal for SEO; no hooks needed                 |
+| Article / CMS mutations              | Next.js Server Actions                 | Typed, CSRF-safe, co-located with domain                           |
+| Form state (login, article, ticker)  | React Hook Form + Zod                  | Uncontrolled inputs, schema shared client + server                 |
+| Auth session                         | Auth.js `useSession`                   | Single source of truth                                             |
+| Optimistic likes/bookmarks           | React 19 `useOptimistic`               | Built-in; no library needed                                        |
+| Mobile drawer open/close             | `useState` in `MobileDrawer`           | Purely local UI state                                              |
+| Global client store                  | **None at project start**              | Add Zustand only if genuinely cross-component client state emerges |
 
 ---
 
 ## 8. Error Handling
 
-| Layer | Mechanism |
-|---|---|
-| RSC data fetch failure | `try/catch` → `notFound()` or null fallback prop |
-| Server Action failure | Return `{ success: false, error: string }` — never throw to client |
-| Route-level crash | `error.tsx` per segment — user-friendly error page |
-| Not found | `not-found.tsx` + `notFound()` helper |
-| Widget failure (weather, ads) | Component-level fallback — homepage never breaks |
-| Auth failure | Next.js middleware redirect to `/admin/login` |
-| Upload failure | Client catches PUT error — retry UI |
-| Validation | Zod `safeParse()` — typed error, never throws |
+| Layer                         | Mechanism                                                          |
+| ----------------------------- | ------------------------------------------------------------------ |
+| RSC data fetch failure        | `try/catch` → `notFound()` or null fallback prop                   |
+| Server Action failure         | Return `{ success: false, error: string }` — never throw to client |
+| Route-level crash             | `error.tsx` per segment — user-friendly error page                 |
+| Not found                     | `not-found.tsx` + `notFound()` helper                              |
+| Widget failure (weather, ads) | Component-level fallback — homepage never breaks                   |
+| Auth failure                  | Next.js middleware redirect to `/admin/login`                      |
+| Upload failure                | Client catches PUT error — retry UI                                |
+| Validation                    | Zod `safeParse()` — typed error, never throws                      |
 
 ---
 
 ## 9. Testing Pyramid
 
-| Layer | Tool | Key Cases |
-|---|---|---|
-| **Unit** | Vitest | Article state transitions, slug canonicalization, Zod schemas, role permission helpers |
-| **Component** | Vitest + Testing Library | RSC + Client components render correctly; keyboard accessibility; skeleton states |
-| **Integration** | Vitest | Route Handlers with auth guards; DB round-trips; upload URL generation; Auth callbacks |
-| **E2E** | Playwright | Editor draft → submit → admin approve → publish → reader reads; role bypass attempts; XSS upload; rate limits |
+| Layer           | Tool                     | Key Cases                                                                                                     |
+| --------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| **Unit**        | Vitest                   | Article state transitions, slug canonicalization, Zod schemas, role permission helpers                        |
+| **Component**   | Vitest + Testing Library | RSC + Client components render correctly; keyboard accessibility; skeleton states                             |
+| **Integration** | Vitest                   | Route Handlers with auth guards; DB round-trips; upload URL generation; Auth callbacks                        |
+| **E2E**         | Playwright               | Editor draft → submit → admin approve → publish → reader reads; role bypass attempts; XSS upload; rate limits |
 
 ---
 
 ## 10. Anti-Patterns to Avoid
 
-| Anti-pattern | Reason excluded |
-|---|---|
-| `useEffect` for data-fetching on server-rendered pages | RSC fetches server-side; `useEffect` adds waterfall + inflates client bundle |
-| Global state for server data | RSC + `revalidate` replace this entirely |
-| One giant route handler for all article operations | Separate Route Handlers per resource/verb — easier to rate-limit, auth, and test independently |
-| `any` in Server Actions or queries | All actions and queries are typed end-to-end |
-| Cross-feature imports between feature directories | Cross-feature dependencies go through `components/ui/` or `components/layout/` only |
-| CMS logic imported by public article pages | `features/cms` is never imported by `(public)` routes |
-| Cloud secrets in client code | All storage operations go through Server Actions — enforced by `packages/media` `server-only` import guard |
-| Business logic in `app/` route files | `app/` files are thin wrappers: call a View RSC + export `metadata` |
+| Anti-pattern                                           | Reason excluded                                                                                            |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `useEffect` for data-fetching on server-rendered pages | RSC fetches server-side; `useEffect` adds waterfall + inflates client bundle                               |
+| Global state for server data                           | RSC + `revalidate` replace this entirely                                                                   |
+| One giant route handler for all article operations     | Separate Route Handlers per resource/verb — easier to rate-limit, auth, and test independently             |
+| `any` in Server Actions or queries                     | All actions and queries are typed end-to-end                                                               |
+| Cross-feature imports between feature directories      | Cross-feature dependencies go through `components/ui/` or `components/layout/` only                        |
+| CMS logic imported by public article pages             | `features/cms` is never imported by `(public)` routes                                                      |
+| Cloud secrets in client code                           | All storage operations go through Server Actions — enforced by `packages/media` `server-only` import guard |
+| Business logic in `app/` route files                   | `app/` files are thin wrappers: call a View RSC + export `metadata`                                        |
 
 ---
 
 ## 11. Open Infrastructure Decisions
 
-| # | Decision | Recommendation |
-|---|---|---|
-| D-01 | PostgreSQL host | Confirm: Supabase, Neon, Railway, or self-hosted |
-| D-02 | Object storage provider | R2 recommended (no egress fees) — confirm with owner |
-| D-03 | OTP / email provider | Resend or AWS SES — confirm |
-| D-04 | npm workspaces vs pnpm | Start with npm (installed); migrate to pnpm if workspace hoisting becomes painful |
-| D-05 | Analytics | Defer — add as optional `packages/analytics` adapter later |
-| D-06 | Comment moderation | Confirm: manual admin approval vs auto-publish with rate-limiting |
-| D-07 | Sitemap generation | `next-sitemap` — add in SEO phase |
-| D-08 | Monitoring | Sentry for errors; confirm with owner |
+| #    | Decision                | Recommendation                                                                    |
+| ---- | ----------------------- | --------------------------------------------------------------------------------- |
+| D-01 | PostgreSQL host         | Confirm: Supabase, Neon, Railway, or self-hosted                                  |
+| D-02 | Object storage provider | R2 recommended (no egress fees) — confirm with owner                              |
+| D-03 | OTP / email provider    | Resend or AWS SES — confirm                                                       |
+| D-04 | npm workspaces vs pnpm  | Start with npm (installed); migrate to pnpm if workspace hoisting becomes painful |
+| D-05 | Analytics               | Defer — add as optional `packages/analytics` adapter later                        |
+| D-06 | Comment moderation      | Confirm: manual admin approval vs auto-publish with rate-limiting                 |
+| D-07 | Sitemap generation      | `next-sitemap` — add in SEO phase                                                 |
+| D-08 | Monitoring              | Sentry for errors; confirm with owner                                             |

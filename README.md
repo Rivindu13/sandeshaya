@@ -1,101 +1,110 @@
-# Sandeshaya
+# Sandeshaya (සන්දේශය)
 
-Cloud-based digital news platform — initial repository scaffold.
+National Digital News Platform — Monorepo Architecture.
 
-> Status: foundation only. This repository is not yet a production-ready application.
+> **Status:** Approved structure implemented. Ready for development.  
+> **Stack:** Next.js 16 (App Router) · React 19 · TypeScript 5 (Strict Mode) · Tailwind CSS v4 · Drizzle ORM
 
-## Project goals
+---
 
-- Mobile-first public news website.
-- Admin + two editor accounts.
-- Editorial workflow, article bylines and photographer credits.
-- SEO-friendly article URLs and metadata.
-- Breaking-news ticker, weather card, advertisements and reader engagement.
-- Secure cloud media storage, image optimization and Sandeshaya watermarking.
-- Auditable changes, backups, monitoring and controlled deployment.
-
-## Proposed baseline
-
-These are initial engineering choices, not client-approved vendor decisions:
-
-- **Application:** Next.js + TypeScript (modular monolith)
-- **Database:** PostgreSQL
-- **Media storage:** private cloud object storage using an S3-compatible interface
-- **Delivery:** CDN for approved/processed public media
-- **Hosting:** cloud platform with separate development, staging and production environments
-
-Keep the storage provider behind a small application interface so the provider can be changed without rewriting article logic.
-
-## Repository structure
+## Architecture & Monorepo Layout
 
 ```text
 sandeshaya/
 ├── apps/
-│   └── web/                  # Next.js application (to be initialized)
-├── docs/
-│   ├── architecture.md       # High-level architecture and decisions
-│   ├── security-baseline.md  # Security rules for development and launch
+│   └── web/                  # Next.js 16 application (Public news site & Editorial CMS)
+│       ├── src/
+│       │   ├── app/          # App Router routing layer (thin wrappers)
+│       │   │   ├── (public)/ # Public news portal
+│       │   │   ├── (admin)/  # Editorial CMS
+│       │   │   └── api/      # Server Route Handlers
+│       │   ├── features/     # Feature-driven domain modules
+│       │   │   ├── articles/ # News feed, lead hero, article views, queries
+│       │   │   ├── ticker/   # Breaking news ticker
+│       │   │   ├── engagement/# Comments, optimistic likes, social share
+│       │   │   ├── ads/      # Dynamic ad placements
+│       │   │   ├── weather/  # Weather widget service
+│       │   │   ├── media/    # Storage pipeline & CDN images
+│       │   │   ├── cms/      # Article editor, workflow states, dashboard
+│       │   │   └── auth/     # Authentication & sessions
+│       │   ├── components/   # Shared UI primitives & Layout shells
+│       │   ├── hooks/        # Reusable generic hooks
+│       │   ├── lib/          # Singletons (auth, db, media-client, safe-action)
+│       │   ├── types/        # Global TypeScript types
+│       │   └── constants/    # Typed routes, categories, roles
+│       ├── .env.example
+│       ├── next.config.ts
+│       ├── tsconfig.json
+│       └── eslint.config.mjs
+├── packages/
+│   ├── config/               # Zod-validated environment configuration (@sandeshaya/config)
+│   ├── db/                   # Drizzle ORM schema & migrations (@sandeshaya/db)
+│   └── media/                # Cloud storage adapter interface & S3/R2 client (@sandeshaya/media)
+├── docs/                     # Approved architecture, security baseline, and specifications
+│   ├── application-architecture.md
+│   ├── security-baseline.md
 │   ├── storage-architecture.md
 │   └── requirements-matrix.md
-├── infra/
-│   └── README.md             # Infrastructure/deployment notes
-├── packages/
-│   ├── config/               # Shared configuration (future)
-│   ├── db/                   # Database schema and migrations (future)
-│   └── media/                # Cloud-storage abstraction (future)
-├── tests/
-│   └── README.md             # Test strategy
-├── .env.example
-├── .gitignore
-└── README.md
+├── .env.example              # Template environment variables
+├── .prettierrc               # Code formatting rules
+└── package.json              # Monorepo workspaces definition
 ```
 
-## Getting started
+---
 
-This is a planning scaffold. Initialize the application in `apps/web` after confirming the stack and cloud provider.
+## Getting Started
 
-1. Install a current Node.js LTS release and Git.
-2. Copy `.env.example` to a local-only environment file when application code is added.
-3. Never commit real credentials, production data, OTPs, access tokens, or cloud keys.
-4. Keep development, staging and production credentials and resources separate.
+### Prerequisites
 
-## Cloud media-storage rules
+- Node.js LTS (v20+)
+- npm (v10+)
 
-1. Store media **objects** in object storage; store only metadata and object keys in PostgreSQL.
-2. Keep original uploads private. Do not expose original-file bucket paths publicly.
-3. Validate uploads server-side, inspect file signatures, limit size/dimensions, and decode/re-encode images.
-4. Generate optimized renditions (for example WebP/AVIF thumbnails and article images) and a watermarked download rendition.
-5. Serve approved public renditions through a CDN; use short-lived signed URLs for private/admin-only objects.
-6. Never put cloud secret keys in browser code. Browser uploads, if used, must use narrowly scoped, short-lived signed upload URLs issued by the backend.
-7. Configure encryption at rest, TLS, least-privilege IAM, lifecycle/retention rules, access logging where available, and backups/versioning appropriate to the provider.
-8. Treat database backups and media backups as separate responsibilities; test restoration of both.
+### 1. Installation
 
-See [Cloud storage architecture](docs/storage-architecture.md).
+Install all workspace dependencies from the root:
 
-## Development quality gates
+```bash
+npm install
+```
 
-Before merging a feature:
+### 2. Environment Setup
 
-- Requirements and acceptance criteria are documented.
-- Server-side validation and authorization are implemented.
-- Tests cover expected behavior and important failure cases.
-- Linting, type checking, tests and production build pass.
-- No secrets or real reader/editor data are committed.
-- Database changes use reviewed migrations.
-- Relevant documentation is updated.
+Copy `.env.example` to `.env.local` inside `apps/web`:
 
-## Initial milestones
+```bash
+cp .env.example apps/web/.env.local
+```
 
-1. Confirm stack, cloud provider, repository access and hosting.
-2. Finalize requirements matrix and architecture.
-3. Establish app, database migrations and environment configuration.
-4. Implement authentication and role-based access control.
-5. Implement article workflow and media pipeline.
-6. Build public pages and SEO.
-7. Add engagement, weather and ads.
-8. Run security, performance, restore and user-acceptance tests.
-9. Deploy through staging to production with rollback readiness.
+Configure your PostgreSQL credentials and object storage bucket settings. Do not commit `.env.local` or real cloud secrets.
 
-## License
+### 3. Development Commands
 
-Not yet specified. Confirm ownership and license terms with the project owner before publishing this repository publicly.
+```bash
+# Start local development server (http://localhost:3000)
+npm run dev
+
+# Run TypeScript type check across all workspaces
+npm run typecheck
+
+# Run ESLint across all workspaces
+npm run lint
+
+# Format codebase with Prettier
+npm run format
+
+# Verify formatting without modifying files
+npm run format:check
+
+# Production build
+npm run build
+```
+
+---
+
+## Key Principles & Quality Gates
+
+1. **Feature Separation:** Bounded feature modules in `apps/web/src/features/` encapsulate domain queries, actions, components, and views.
+2. **Server-Side Security:** Storage secret keys, database credentials, and session tokens remain strictly server-side.
+3. **Storage Abstraction:** Media operations use the `@sandeshaya/media` adapter (`MediaAdapter` interface) ensuring cloud vendor independence.
+4. **Type Safety:** TypeScript strict mode is enabled across all workspaces (`apps/web`, `packages/config`, `packages/db`, `packages/media`).
+5. **No Broken Views:** Graceful degradation for external services (weather, ads) ensures the public news portal remains available at all times.

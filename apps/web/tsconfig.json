@@ -19,7 +19,13 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@sandeshaya/config": ["../../packages/config/src/index"],
+      "@sandeshaya/config/*": ["../../packages/config/src/*"],
+      "@sandeshaya/db": ["../../packages/db/src/index"],
+      "@sandeshaya/db/*": ["../../packages/db/src/*"],
+      "@sandeshaya/media": ["../../packages/media/src/index"],
+      "@sandeshaya/media/*": ["../../packages/media/src/*"]
     }
   },
   "include": [

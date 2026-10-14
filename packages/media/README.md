@@ -3,6 +3,7 @@
 Reserved for the provider-neutral cloud object-storage adapter, upload validation and media processing pipeline.
 
 Suggested interface responsibilities:
+
 - request a narrowly scoped upload URL
 - store/read object metadata
 - process images into approved renditions
