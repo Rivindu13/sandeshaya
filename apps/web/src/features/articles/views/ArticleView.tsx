@@ -16,6 +16,7 @@ import { SocialShareBar } from "../../engagement/components/SocialShareBar";
 import { CommentForm } from "../../engagement/components/CommentForm";
 import { CommentList } from "../../engagement/components/CommentList";
 import { EditorialLayoutGrid } from "@/design-system/primitives/Grid";
+import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 
 export interface ArticleViewProps {
   slug: string;
@@ -37,6 +38,16 @@ export const ArticleView: React.FC<ArticleViewProps> = async ({ slug }) => {
 
   const mainArticleContent = (
     <article className="space-y-6">
+      <Breadcrumbs
+        items={[
+          { label: "මුල් පිටුව", href: "/" },
+          {
+            label: article.category.nameSinhala,
+            href: `/category/${article.category.slug}`,
+          },
+          { label: article.title, active: true },
+        ]}
+      />
       <div>
         <CategoryBadge
           slug={article.category.slug}

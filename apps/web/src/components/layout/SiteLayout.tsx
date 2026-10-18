@@ -10,14 +10,33 @@ export interface SiteLayoutProps {
 
 export const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
   return (
-    <div className="min-h-screen flex flex-col bg-background text-foreground">
+    <div className="min-h-screen flex flex-col bg-background text-foreground selection:bg-primary/20 selection:text-primary">
+      {/* Newspaper Header & Masthead */}
       <Masthead />
-      <Suspense fallback={<nav className="h-12 border-b border-border bg-card" />}>
+
+      {/* Sticky Category Navigation */}
+      <Suspense
+        fallback={
+          <nav
+            aria-label="Loading navigation"
+            className="h-12 border-b border-border bg-card"
+          />
+        }
+      >
         <CategoryNav />
       </Suspense>
-      <Container as="main" className="flex-1 py-6">
+
+      {/* Main Content Landmark */}
+      <Container
+        as="main"
+        id="main-content"
+        tabIndex={-1}
+        className="flex-1 py-6 sm:py-8 focus:outline-none"
+      >
         {children}
       </Container>
+
+      {/* Site Footer */}
       <Footer />
     </div>
   );

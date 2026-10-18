@@ -4,6 +4,7 @@ import { PUBLIC_ROUTES } from "@/constants/routes";
 import { ArticleListItem } from "../types";
 import { CategoryBadge } from "./CategoryBadge";
 import { ArticleMeta } from "./ArticleMeta";
+import { ArticleImageGraphic } from "./ArticleImageGraphic";
 
 export interface ArticleHeroProps {
   leadArticle: ArticleListItem;
@@ -13,41 +14,84 @@ export const ArticleHero: React.FC<ArticleHeroProps> = ({ leadArticle }) => {
   const articleUrl = PUBLIC_ROUTES.ARTICLE(leadArticle.slug);
 
   return (
-    <article className="group relative rounded-xl overflow-hidden border border-border bg-card shadow-md">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-0">
-        <div className="lg:col-span-7 bg-muted h-72 sm:h-96 lg:h-auto min-h-[300px] flex items-center justify-center relative overflow-hidden">
-          <div className="absolute inset-0 bg-linear-to-tr from-black/80 via-black/40 to-transparent z-10 lg:hidden" />
-          <div className="w-full h-full bg-linear-to-br from-neutral-800 to-neutral-950 flex items-center justify-center text-neutral-400 font-bold text-lg">
-            සන්දේශය ප්‍රධාන පුවත (Lead Story)
-          </div>
+    <article className="group relative rounded-xl overflow-hidden border border-border bg-card shadow-md hover:shadow-lg transition-all duration-300">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 items-stretch">
+        {/* Media Column (7 Cols on desktop) */}
+        <div className="lg:col-span-7 min-h-[300px] sm:min-h-[380px] lg:min-h-[440px] flex relative overflow-hidden bg-neutral-900">
+          <Link
+            href={articleUrl}
+            className="block w-full h-full"
+            tabIndex={-1}
+            aria-hidden="true"
+          >
+            <ArticleImageGraphic
+              categorySlug={leadArticle.category.slug}
+              title={leadArticle.title}
+              imageUrl={leadArticle.coverImageUrl}
+              isHero={true}
+              aspectRatio="wide"
+              className="h-full"
+            />
+          </Link>
         </div>
 
-        <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-center">
-          <div className="flex items-center gap-2 mb-3">
-            <span className="px-2 py-0.5 rounded-xs text-xs font-black uppercase tracking-wider bg-rose-600 text-white animate-pulse">
-              විශේෂ පුවත
-            </span>
-            <CategoryBadge
-              slug={leadArticle.category.slug}
-              name={leadArticle.category.name}
-              nameSinhala={leadArticle.category.nameSinhala}
-            />
+        {/* Narrative Content Column (5 Cols on desktop) */}
+        <div className="lg:col-span-5 p-6 sm:p-8 lg:p-10 flex flex-col justify-between bg-card">
+          <div>
+            {/* Badges Row */}
+            <div className="flex flex-wrap items-center gap-2 mb-3">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-xs text-[11px] font-black uppercase tracking-wider bg-primary text-primary-foreground shadow-xs">
+                <span
+                  className="h-1.5 w-1.5 rounded-full bg-white animate-pulse"
+                  aria-hidden="true"
+                />
+                <span>ප්‍රධාන පුවත</span>
+              </span>
+              <CategoryBadge
+                slug={leadArticle.category.slug}
+                name={leadArticle.category.name}
+                nameSinhala={leadArticle.category.nameSinhala}
+              />
+            </div>
+
+            {/* Headline */}
+            <h1 className="text-2xl sm:text-3xl lg:text-3xl xl:text-4xl font-extrabold leading-tight text-foreground tracking-tight group-hover:text-primary transition-colors">
+              <Link
+                href={articleUrl}
+                className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xs"
+              >
+                {leadArticle.title}
+              </Link>
+            </h1>
+
+            {/* Lead Story Summary */}
+            <p className="mt-4 text-sm sm:text-base text-muted-foreground leading-relaxed line-clamp-4">
+              {leadArticle.summary}
+            </p>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold leading-tight text-foreground group-hover:text-primary transition-colors">
-            <Link href={articleUrl}>{leadArticle.title}</Link>
-          </h1>
+          <div className="mt-6 pt-5 border-t border-border flex flex-col gap-4">
+            <ArticleMeta
+              author={leadArticle.author}
+              publishedAt={leadArticle.publishedAt}
+              photographerCredit={leadArticle.photographerCredit}
+            />
 
-          <p className="mt-4 text-sm sm:text-base text-muted-foreground leading-relaxed line-clamp-4">
-            {leadArticle.summary}
-          </p>
-
-          <ArticleMeta
-            author={leadArticle.author}
-            publishedAt={leadArticle.publishedAt}
-            photographerCredit={leadArticle.photographerCredit}
-            className="mt-6 pt-4 border-t border-border"
-          />
+            <div className="pt-1">
+              <Link
+                href={articleUrl}
+                className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary hover:text-primary-hover group/link transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xs"
+              >
+                <span>සම්පූර්ණ පුවත කියවන්න</span>
+                <span
+                  className="transition-transform group-hover/link:translate-x-1"
+                  aria-hidden="true"
+                >
+                  →
+                </span>
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     </article>

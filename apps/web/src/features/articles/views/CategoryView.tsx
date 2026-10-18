@@ -5,6 +5,7 @@ import { getArticlesByCategory, getMostReadArticles } from "../queries/articleQu
 import { ArticleCard } from "../components/ArticleCard";
 import { MostReadSidebar } from "../components/MostReadSidebar";
 import { EditorialLayoutGrid } from "@/design-system/primitives/Grid";
+import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 
 export interface CategoryViewProps {
   slug: string;
@@ -37,6 +38,14 @@ export const CategoryView: React.FC<CategoryViewProps> = async ({ slug }) => {
 
   return (
     <div className="space-y-6">
+      {/* Breadcrumbs Navigation */}
+      <Breadcrumbs
+        items={[
+          { label: "මුල් පිටුව", href: "/" },
+          { label: `${category.nameSinhala} (${category.name})`, active: true },
+        ]}
+      />
+
       {/* Category Header */}
       <div className="border-b border-border pb-6">
         <span className="text-xs font-bold uppercase tracking-widest text-primary">

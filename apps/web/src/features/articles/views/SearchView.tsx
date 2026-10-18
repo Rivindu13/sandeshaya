@@ -2,6 +2,7 @@ import React from "react";
 import { searchArticles } from "../queries/articleQueries";
 import { ArticleCard } from "../components/ArticleCard";
 import { EmptyState } from "@/components/ui";
+import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 
 export interface SearchViewProps {
   query?: string;
@@ -12,6 +13,12 @@ export const SearchView: React.FC<SearchViewProps> = async ({ query = "" }) => {
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
+      <Breadcrumbs
+        items={[
+          { label: "මුල් පිටුව", href: "/" },
+          { label: "පුවත් සොයන්න", active: true },
+        ]}
+      />
       <div className="border-b border-border pb-6">
         <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground">
           පුවත් සොයන්න (Search Sandeshaya)

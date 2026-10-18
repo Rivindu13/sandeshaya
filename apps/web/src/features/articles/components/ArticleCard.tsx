@@ -4,6 +4,7 @@ import { PUBLIC_ROUTES } from "@/constants/routes";
 import { ArticleListItem } from "../types";
 import { CategoryBadge } from "./CategoryBadge";
 import { ArticleMeta } from "./ArticleMeta";
+import { ArticleImageGraphic } from "./ArticleImageGraphic";
 
 export interface ArticleCardProps {
   article: ArticleListItem;
@@ -26,7 +27,12 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
           className="mb-1.5"
         />
         <h4 className="text-sm font-bold leading-snug group-hover:text-primary transition-colors line-clamp-2">
-          <Link href={articleUrl}>{article.title}</Link>
+          <Link
+            href={articleUrl}
+            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xs"
+          >
+            {article.title}
+          </Link>
         </h4>
         <div className="mt-1 text-xs text-muted-foreground">
           {new Intl.DateTimeFormat("en-GB", {
@@ -41,30 +47,46 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
 
   if (variant === "horizontal") {
     return (
-      <article className="group flex flex-col sm:flex-row gap-4 py-4 border-b border-border last:border-0">
-        <div className="w-full sm:w-48 h-32 bg-muted rounded-md shrink-0 overflow-hidden relative">
-          <div className="w-full h-full bg-linear-to-br from-muted to-border flex items-center justify-center text-muted-foreground text-xs font-semibold">
-            සන්දේශය News
-          </div>
+      <article className="group flex flex-col sm:flex-row gap-4 py-4 border-b border-border last:border-0 hover:bg-secondary/30 rounded-lg p-3 transition-colors">
+        <div className="w-full sm:w-52 h-36 shrink-0 rounded-md overflow-hidden relative border border-border">
+          <Link
+            href={articleUrl}
+            tabIndex={-1}
+            aria-hidden="true"
+            className="block w-full h-full"
+          >
+            <ArticleImageGraphic
+              categorySlug={article.category.slug}
+              title={article.title}
+              imageUrl={article.coverImageUrl}
+              aspectRatio="16:9"
+              className="h-full"
+            />
+          </Link>
         </div>
         <div className="flex-1 flex flex-col justify-center">
-          <div className="mb-1.5">
+          <div className="mb-2">
             <CategoryBadge
               slug={article.category.slug}
               name={article.category.name}
               nameSinhala={article.category.nameSinhala}
             />
           </div>
-          <h3 className="text-lg font-bold leading-snug text-foreground group-hover:text-primary transition-colors">
-            <Link href={articleUrl}>{article.title}</Link>
+          <h3 className="text-base sm:text-lg font-bold leading-snug text-foreground group-hover:text-primary transition-colors">
+            <Link
+              href={articleUrl}
+              className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xs"
+            >
+              {article.title}
+            </Link>
           </h3>
-          <p className="mt-1 text-sm text-muted-foreground line-clamp-2 leading-relaxed">
+          <p className="mt-1.5 text-sm text-muted-foreground line-clamp-2 leading-relaxed">
             {article.summary}
           </p>
           <ArticleMeta
             author={article.author}
             publishedAt={article.publishedAt}
-            className="mt-2"
+            className="mt-3 pt-2 border-t border-border/60"
           />
         </div>
       </article>
@@ -72,12 +94,25 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
   }
 
   return (
-    <article className="group flex flex-col rounded-lg border border-border bg-card overflow-hidden shadow-xs hover:shadow-md transition-shadow">
-      <div className="h-48 w-full bg-linear-to-br from-muted to-border flex items-center justify-center text-muted-foreground text-sm font-semibold relative">
-        සන්දේශය Exclusive
+    <article className="group flex flex-col rounded-lg border border-border bg-card overflow-hidden shadow-xs hover:shadow-md transition-all duration-200">
+      <div className="h-48 w-full relative overflow-hidden border-b border-border">
+        <Link
+          href={articleUrl}
+          tabIndex={-1}
+          aria-hidden="true"
+          className="block w-full h-full"
+        >
+          <ArticleImageGraphic
+            categorySlug={article.category.slug}
+            title={article.title}
+            imageUrl={article.coverImageUrl}
+            aspectRatio="16:9"
+            className="h-full"
+          />
+        </Link>
       </div>
       <div className="p-5 flex flex-col flex-1">
-        <div className="mb-2">
+        <div className="mb-2.5">
           <CategoryBadge
             slug={article.category.slug}
             name={article.category.name}
@@ -85,7 +120,12 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
           />
         </div>
         <h3 className="text-base font-bold leading-snug text-foreground group-hover:text-primary transition-colors line-clamp-2">
-          <Link href={articleUrl}>{article.title}</Link>
+          <Link
+            href={articleUrl}
+            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xs"
+          >
+            {article.title}
+          </Link>
         </h3>
         <p className="mt-2 text-sm text-muted-foreground line-clamp-3 leading-relaxed flex-1">
           {article.summary}

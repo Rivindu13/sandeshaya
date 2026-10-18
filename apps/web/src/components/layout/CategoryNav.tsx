@@ -12,15 +12,25 @@ export const CategoryNav: React.FC = () => {
   const pathname = usePathname();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
+  const isHomeActive = pathname === PUBLIC_ROUTES.HOME;
+  const isSearchActive = pathname === PUBLIC_ROUTES.SEARCH;
+
   return (
     <>
-      <nav className="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur-xs">
+      <nav
+        aria-label="පුවත් අංශ සංචලනය (Category Navigation)"
+        className="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur-md shadow-xs"
+        data-testid="category-nav"
+      >
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          {/* Mobile hamburger */}
-          <div className="flex items-center lg:hidden py-2.5">
+          {/* Mobile hamburger & brand name */}
+          <div className="flex items-center lg:hidden py-2">
             <IconButton
+              id="mobile-nav-toggle"
               onClick={() => setIsDrawerOpen(true)}
               aria-label="Open navigation menu"
+              aria-expanded={isDrawerOpen}
+              aria-controls="mobile-navigation-drawer"
               variant="ghost"
               size="md"
             >
@@ -28,8 +38,9 @@ export const CategoryNav: React.FC = () => {
                 className="h-6 w-6"
                 fill="none"
                 viewBox="0 0 24 24"
-                strokeWidth="1.5"
+                strokeWidth="2"
                 stroke="currentColor"
+                aria-hidden="true"
               >
                 <path
                   strokeLinecap="round"
@@ -40,35 +51,48 @@ export const CategoryNav: React.FC = () => {
             </IconButton>
             <Link
               href={PUBLIC_ROUTES.HOME}
-              className="ml-3 font-bold text-primary text-lg"
+              className="ml-2 font-bold text-primary text-xl tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xs"
+              aria-label="සන්දේශය - මුල් පිටුව"
             >
               සන්දේශය
             </Link>
           </div>
 
           {/* Desktop categories */}
-          <div className="hidden lg:flex items-center space-x-1 overflow-x-auto py-2">
+          <div
+            className="hidden lg:flex items-center space-x-1 overflow-x-auto py-2 scrollbar-none"
+            role="menubar"
+            aria-label="News Categories"
+          >
+            {/* Home Tab */}
             <Link
               href={PUBLIC_ROUTES.HOME}
-              className={`px-3 py-1.5 text-sm font-semibold rounded-md transition-colors ${
-                pathname === "/"
-                  ? "bg-primary text-primary-foreground"
-                  : "text-foreground hover:bg-secondary"
+              role="menuitem"
+              aria-current={isHomeActive ? "page" : undefined}
+              className={`px-3 py-1.5 text-sm font-semibold rounded-md transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                isHomeActive
+                  ? "bg-primary text-primary-foreground shadow-xs"
+                  : "text-foreground hover:bg-secondary hover:text-foreground"
               }`}
             >
               මුල් පිටුව
             </Link>
+
+            {/* Category Tabs */}
             {CATEGORIES.map((cat) => {
               const href = PUBLIC_ROUTES.CATEGORY(cat.slug);
-              const isActive = pathname === href;
+              const isActive = pathname === href || pathname?.startsWith(`${href}/`);
+
               return (
                 <Link
                   key={cat.slug}
                   href={href}
-                  className={`px-3 py-1.5 text-sm font-semibold rounded-md transition-colors whitespace-nowrap ${
+                  role="menuitem"
+                  aria-current={isActive ? "page" : undefined}
+                  className={`px-3 py-1.5 text-sm font-medium rounded-md transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     isActive
-                      ? "bg-primary text-primary-foreground"
-                      : "text-foreground hover:bg-secondary"
+                      ? "bg-primary text-primary-foreground font-semibold shadow-xs"
+                      : "text-foreground/90 hover:bg-secondary hover:text-foreground"
                   }`}
                 >
                   {cat.nameSinhala}
@@ -81,14 +105,21 @@ export const CategoryNav: React.FC = () => {
           <div className="flex items-center py-2">
             <Link
               href={PUBLIC_ROUTES.SEARCH}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground rounded-md hover:bg-secondary transition-colors"
+              aria-current={isSearchActive ? "page" : undefined}
+              aria-label="පුවත් සොයන්න (Search news)"
+              className={`flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                isSearchActive
+                  ? "bg-secondary text-primary font-semibold"
+                  : "text-muted-foreground hover:text-foreground hover:bg-secondary"
+              }`}
             >
               <svg
-                className="h-4 w-4"
+                className="h-4 w-4 shrink-0"
                 fill="none"
                 viewBox="0 0 24 24"
                 strokeWidth="2"
                 stroke="currentColor"
+                aria-hidden="true"
               >
                 <path
                   strokeLinecap="round"
@@ -102,6 +133,7 @@ export const CategoryNav: React.FC = () => {
         </div>
       </nav>
 
+      {/* Accessible Off-Canvas Mobile Drawer */}
       <MobileDrawer isOpen={isDrawerOpen} onClose={() => setIsDrawerOpen(false)} />
     </>
   );
