@@ -14,6 +14,10 @@ const AdminLayoutInner: React.FC<AdminLayoutProps> = ({ children }) => {
   const pathname = usePathname();
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
+  if (pathname === ADMIN_ROUTES.LOGIN) {
+    return <>{children}</>;
+  }
+
   const navItems = [
     {
       label: "Dashboard",
@@ -239,4 +243,3 @@ export const AdminLayout: React.FC<AdminLayoutProps> = (props) => {
     </Suspense>
   );
 };
-

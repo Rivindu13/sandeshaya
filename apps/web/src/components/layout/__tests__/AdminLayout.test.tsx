@@ -55,4 +55,17 @@ describe("AdminLayout", () => {
     const mobileDialog = screen.getByRole("dialog", { name: "CMS Mobile Navigation" });
     expect(mobileDialog).toBeInTheDocument();
   });
+
+  it("renders only children without sidebar when on /admin/login", () => {
+    vi.mocked(usePathname).mockReturnValue("/admin/login");
+    render(
+      <AdminLayout>
+        <div data-testid="login-content">Login Form</div>
+      </AdminLayout>
+    );
+
+    expect(screen.getByTestId("login-content")).toBeInTheDocument();
+    expect(screen.queryByText("සන්දේශය CMS")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Dashboard/ })).not.toBeInTheDocument();
+  });
 });

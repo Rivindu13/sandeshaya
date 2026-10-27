@@ -11,7 +11,7 @@ const mockWeather: WeatherData = {
   condition: "Partly Cloudy",
   conditionSinhala: "අර්ධ වශයෙන් වලාකුළු සහිතයි",
   humidity: 78,
-  fetchedAt: "2026-10-18T05:00:00.000Z",
+  updatedAt: "2026-10-18T05:00:00.000Z",
 };
 
 describe("WeatherCard", () => {

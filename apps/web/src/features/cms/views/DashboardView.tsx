@@ -91,30 +91,41 @@ export const DashboardView: React.FC = async () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {recentArticles.map((article) => (
-                <tr key={article.id} className="hover:bg-secondary/50">
-                  <td className="px-4 py-3 font-medium text-foreground max-w-xs truncate">
-                    {article.title}
-                  </td>
-                  <td className="px-4 py-3 text-muted-foreground">
-                    {article.categoryName}
-                  </td>
-                  <td className="px-4 py-3 text-muted-foreground">
-                    {article.authorName}
-                  </td>
-                  <td className="px-4 py-3">
-                    <ArticleStatusBadge status={article.status} />
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    <Link
-                      href={ADMIN_ROUTES.ARTICLE_EDIT(article.id)}
-                      className="text-xs font-semibold text-primary hover:underline"
-                    >
-                      Edit / Review
-                    </Link>
+              {recentArticles.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={5}
+                    className="px-4 py-8 text-center text-xs text-muted-foreground"
+                  >
+                    No recent editorial workflow items found.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                recentArticles.map((article) => (
+                  <tr key={article.id} className="hover:bg-secondary/50">
+                    <td className="px-4 py-3 font-medium text-foreground max-w-xs truncate">
+                      {article.title}
+                    </td>
+                    <td className="px-4 py-3 text-muted-foreground">
+                      {article.categoryName}
+                    </td>
+                    <td className="px-4 py-3 text-muted-foreground">
+                      {article.authorName}
+                    </td>
+                    <td className="px-4 py-3">
+                      <ArticleStatusBadge status={article.status} />
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <Link
+                        href={ADMIN_ROUTES.ARTICLE_EDIT(article.id)}
+                        className="text-xs font-semibold text-primary hover:underline"
+                      >
+                        Edit / Review
+                      </Link>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

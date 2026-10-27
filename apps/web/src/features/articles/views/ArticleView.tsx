@@ -17,6 +17,7 @@ import { CommentForm } from "../../engagement/components/CommentForm";
 import { CommentList } from "../../engagement/components/CommentList";
 import { EditorialLayoutGrid } from "@/design-system/primitives/Grid";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
+import { ArticleImageGraphic } from "../components/ArticleImageGraphic";
 
 export interface ArticleViewProps {
   slug: string;
@@ -67,13 +68,13 @@ export const ArticleView: React.FC<ArticleViewProps> = async ({ slug }) => {
       </div>
 
       {/* Featured Media Container with Watermark Indicator */}
-      <div className="w-full h-72 sm:h-96 rounded-xl bg-neutral-900 border border-border flex items-center justify-center relative overflow-hidden text-neutral-400 font-semibold">
-        <div className="absolute inset-0 flex items-center justify-center">
-          {article.title} — සන්දේශය Watermarked Media
-        </div>
-        <div className="absolute bottom-3 right-3 text-xs bg-black/70 text-white px-2 py-1 rounded-sm">
-          © Sandeshaya · Verified
-        </div>
+      <div className="w-full h-72 sm:h-96 rounded-xl overflow-hidden relative border border-border shadow-md">
+        <ArticleImageGraphic
+          categorySlug={article.category.slug}
+          title={article.title}
+          imageUrl={article.coverImageUrl}
+          isHero={true}
+        />
       </div>
 
       {/* Article lead summary */}

@@ -6,6 +6,7 @@ import { ArticleCard } from "../components/ArticleCard";
 import { MostReadSidebar } from "../components/MostReadSidebar";
 import { EditorialLayoutGrid } from "@/design-system/primitives/Grid";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
+import { EmptyState } from "@/components/ui";
 
 export interface CategoryViewProps {
   slug: string;
@@ -25,9 +26,10 @@ export const CategoryView: React.FC<CategoryViewProps> = async ({ slug }) => {
 
   const mainContent =
     articles.length === 0 ? (
-      <div className="rounded-lg border border-border bg-card p-12 text-center text-muted-foreground">
-        මෙම අංශය සඳහා මෙතෙක් පුවත් පළවී නොමැත.
-      </div>
+      <EmptyState
+        title="මෙම අංශය සඳහා මෙතෙක් පුවත් පළවී නොමැත"
+        description={`${category.nameSinhala} (${category.name}) අංශයේ නවතම පුවත් වාර්තා ඉතා ඉක්මනින් මෙහි පළවනු ඇත.`}
+      />
     ) : (
       <div className="space-y-4">
         {articles.map((article) => (
