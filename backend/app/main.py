@@ -1,0 +1,41 @@
+
+from fastapi import FastAPI, Depends
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from app.db.session import get_db
+
+app = FastAPI(
+    title="Sandeshaya News API",
+    version="0.1.0",
+    description="Backend API for Sandeshaya Digital News Platform"
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"],
+)
+
+@app.get("/api/v1/health")
+def health_check():
+    return {
+        "status": "ok",
+        "service": "sandeshaya-api",
+        "version": "0.1.0"
+    }
+
+@app.get("/api/v1/health/db")
+def database_health(db: Session = Depends(get_db)):
+    database_name = db.execute(
+        text("SELECT current_database()")
+    ).scalar_one()
+
+    return {
+        "status": "ok",
+        "database": "connected",
+        "database_name": database_name,
+    }
