@@ -3,6 +3,7 @@ from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
+from app.api.v1.public import router as public_router
 
 from app.db.session import get_db
 
@@ -11,6 +12,7 @@ app = FastAPI(
     version="0.1.0",
     description="Backend API for Sandeshaya Digital News Platform"
 )
+app.include_router(public_router)
 
 app.add_middleware(
     CORSMiddleware,
