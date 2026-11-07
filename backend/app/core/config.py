@@ -10,6 +10,9 @@ class Settings(BaseSettings):
     db_name: str
     db_user: str
     db_password: str
+    
+    auth_secret_key: str
+    auth_access_token_minutes: int = 30
 
     model_config = SettingsConfigDict(
         env_file=".env",

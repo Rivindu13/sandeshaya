@@ -62,3 +62,8 @@ class User(Base):
     articles: Mapped[list["Article"]] = relationship(
         back_populates="author"
     )
+
+    password_hash: Mapped[str | None] = mapped_column(
+        String(255),
+        nullable=True,
+    )
