@@ -7,6 +7,8 @@ export interface ArticleMetaProps {
   publishedAt: string;
   photographerCredit?: string | null;
   readTimeMinutes?: number;
+  /** Show the author avatar and name. Defaults to true. */
+  showAuthor?: boolean;
   className?: string;
 }
 
@@ -15,6 +17,7 @@ export const ArticleMeta: React.FC<ArticleMetaProps> = ({
   publishedAt,
   photographerCredit,
   readTimeMinutes = 3,
+  showAuthor = true,
   className = "",
 }) => {
   const formattedDate = new Intl.DateTimeFormat("en-GB", {
@@ -28,11 +31,15 @@ export const ArticleMeta: React.FC<ArticleMetaProps> = ({
     <div
       className={`flex flex-wrap items-center gap-2 text-xs text-muted-foreground ${className}`}
     >
-      <div className="flex items-center gap-1.5 font-semibold text-foreground">
-        <Avatar name={author.name} alt={author.name} size="xs" />
-        <span>{author.name}</span>
-      </div>
-      <span>•</span>
+      {showAuthor && (
+        <>
+          <div className="flex items-center gap-1.5 font-semibold text-foreground">
+            <Avatar name={author.name} alt={author.name} size="xs" />
+            <span>{author.name}</span>
+          </div>
+          <span>•</span>
+        </>
+      )}
       <time dateTime={publishedAt}>{formattedDate}</time>
       <span>•</span>
       <span>{readTimeMinutes} min read</span>

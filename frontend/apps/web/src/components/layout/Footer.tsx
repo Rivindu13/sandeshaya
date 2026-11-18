@@ -11,7 +11,7 @@ export const Footer: React.FC = () => {
       aria-label="අඩවි පාදකය (Site Footer)"
       className="mt-auto border-t border-border bg-card"
     >
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto px-4 py-12 sm:px-6 md:px-[2cm]">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4 lg:grid-cols-5">
           {/* Brand info */}
           <div className="md:col-span-2 space-y-4">

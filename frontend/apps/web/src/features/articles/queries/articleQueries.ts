@@ -24,6 +24,46 @@ const SAMPLE_ARTICLES: ArticleListItem[] = [
     likeCount: 88,
   },
   {
+    id: "art-06",
+    slug: "sri-lanka-signs-regional-trade-agreement",
+    title: "කලාපීය වෙළඳ ගිවිසුමකට ශ්‍රී ලංකාව අත්සන් තබයි",
+    summary:
+      "දකුණු ආසියානු රටවල් අතර තීරුබදු අඩු කිරීම සහ ආයෝජන පහසුකම් වැඩි කිරීම අරමුණු කරගත් නව කලාපීය වෙළඳ ගිවිසුමකට ශ්‍රී ලංකාව අද අත්සන් තැබීය.",
+    category: {
+      id: "cat-05",
+      slug: "world",
+      name: "World",
+      nameSinhala: "විදේශ",
+    },
+    author: {
+      id: "usr-03",
+      name: "රුවන් ගුණසේකර",
+    },
+    publishedAt: "2026-10-14T07:45:00.000Z",
+    viewCount: 760,
+    likeCount: 41,
+  },
+  {
+    id: "art-07",
+    slug: "colombo-international-film-festival-opens",
+    title: "කොළඹ ජාත්‍යන්තර චිත්‍රපට උළෙල අද ඇරඹේ",
+    summary:
+      "රටවල් විස්සකට අධික සංඛ්‍යාවක චිත්‍රපට ප්‍රදර්ශනය කෙරෙන කොළඹ ජාත්‍යන්තර චිත්‍රපට උළෙල අද සවස නිල වශයෙන් ආරම්භ වන අතර, දේශීය නවක අධ්‍යක්ෂවරුන්ගේ නිර්මාණ සඳහා විශේෂ අංශයක් ද වෙන් කර ඇත.",
+    category: {
+      id: "cat-06",
+      slug: "entertainment",
+      name: "Entertainment",
+      nameSinhala: "කලාව සහ සංස්කෘතිය",
+    },
+    author: {
+      id: "usr-04",
+      name: "දිල්හානි පෙරේරා",
+    },
+    publishedAt: "2026-10-14T06:00:00.000Z",
+    viewCount: 470,
+    likeCount: 29,
+  },
+  {
     id: "art-02",
     slug: "central-bank-reports-export-revenue-growth",
     title: "ශ්‍රී ලංකාවේ අපනයන ආදායම සියයට 8කින් ඉහළ ගිය බව මහ බැංකුව පවසයි",

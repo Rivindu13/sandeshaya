@@ -9,11 +9,17 @@ import { ArticleImageGraphic } from "./ArticleImageGraphic";
 export interface ArticleCardProps {
   article: ArticleListItem;
   variant?: "standard" | "compact" | "horizontal";
+  /** Show the author name in the byline row (standard variant only). Defaults to true. */
+  showByline?: boolean;
+  /** Show the category/photo-credit labels over the image (standard variant only). Defaults to true. */
+  showImageLabels?: boolean;
 }
 
 export const ArticleCard: React.FC<ArticleCardProps> = ({
   article,
   variant = "standard",
+  showByline = true,
+  showImageLabels = true,
 }) => {
   const articleUrl = PUBLIC_ROUTES.ARTICLE(article.slug);
 
@@ -108,6 +114,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
             imageUrl={article.coverImageUrl}
             aspectRatio="16:9"
             className="h-full"
+            showLabels={showImageLabels}
           />
         </Link>
       </div>
@@ -133,6 +140,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
         <ArticleMeta
           author={article.author}
           publishedAt={article.publishedAt}
+          showAuthor={showByline}
           className="mt-4 pt-3 border-t border-border"
         />
       </div>

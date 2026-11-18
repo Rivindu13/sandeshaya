@@ -1,53 +1,49 @@
 import React from "react";
-import {
-  getLeadArticle,
-  getRecentArticles,
-  getMostReadArticles,
-} from "../queries/articleQueries";
+import { getLeadArticle, getRecentArticles } from "../queries/articleQueries";
 import { ArticleHero } from "../components/ArticleHero";
-import { MostReadSidebar } from "../components/MostReadSidebar";
 import { ArticleCard } from "../components/ArticleCard";
 import { NewsletterCard } from "../components/NewsletterCard";
 import { BreakingNewsTicker } from "../../ticker/components/BreakingNewsTicker";
 import { getActiveTickerItems } from "../../ticker/queries/tickerQueries";
-import { WeatherCard } from "../../weather/components/WeatherCard";
-import { getCurrentWeather } from "../../weather/services/weatherService";
 import { AdBanner } from "../../ads/components/AdBanner";
 import { getAdForPlacement } from "../../ads/queries/adQueries";
 import { SectionHeader } from "@/design-system/primitives/SectionHeader";
 import { EditorialLayoutGrid } from "@/design-system/primitives/Grid";
 
 export const HomepageView: React.FC = async () => {
-  const [leadArticle, recentArticles, mostRead, tickers, weather, headerAd] =
-    await Promise.all([
-      getLeadArticle(),
-      getRecentArticles(8),
-      getMostReadArticles(5),
-      getActiveTickerItems(),
-      getCurrentWeather(),
-      getAdForPlacement("header"),
-    ]);
+  const [leadArticle, recentArticles, tickers, headerAd] = await Promise.all([
+    getLeadArticle(),
+    getRecentArticles(8),
+    getActiveTickerItems(),
+    getAdForPlacement("header"),
+  ]);
 
-  const secondaryArticles = recentArticles.slice(1, 4);
-  const feedArticles = recentArticles.slice(4);
+  const secondaryArticles = recentArticles.slice(1, 6);
+  const feedArticles = recentArticles.slice(6);
+
+  const latestNews = (
+    <section aria-labelledby="latest-news-heading">
+      <SectionHeader
+        title="නවතම පුවත්"
+        subtitle="ශ්‍රී ලංකාවේ සහ ලොව පුරා වැදගත්ම කාලීන සිදුවීම්"
+        actionText="සියලු පුවත්"
+        actionHref="/category/politics"
+      />
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-6">
+        {secondaryArticles.map((article) => (
+          <ArticleCard
+            key={article.id}
+            article={article}
+            showByline={false}
+            showImageLabels={false}
+          />
+        ))}
+      </div>
+    </section>
+  );
 
   const mainContent = (
     <div className="space-y-10">
-      {/* Latest Updates Section (3-Column Grid) */}
-      <section aria-labelledby="latest-news-heading">
-        <SectionHeader
-          title="නවතම පුවත්"
-          subtitle="ශ්‍රී ලංකාවේ සහ ලොව පුරා වැදගත්ම කාලීන සිදුවීම්"
-          actionText="සියලු පුවත්"
-          actionHref="/category/politics"
-        />
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-          {secondaryArticles.map((article) => (
-            <ArticleCard key={article.id} article={article} />
-          ))}
-        </div>
-      </section>
-
       {/* In-depth Features & Extended Feed */}
       {feedArticles.length > 0 && (
         <section
@@ -70,7 +66,6 @@ export const HomepageView: React.FC = async () => {
 
   const sidebarContent = (
     <>
-      <MostReadSidebar articles={mostRead} />
       <AdBanner ad={null} slot="sidebar" />
       <NewsletterCard />
     </>
@@ -78,17 +73,9 @@ export const HomepageView: React.FC = async () => {
 
   return (
     <div className="space-y-8">
-      {/* 1. Ticker & Weather Row (8 cols Ticker / 4 cols Weather on Desktop) */}
-      <section
-        aria-label="Live updates and weather"
-        className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center"
-      >
-        <div className="lg:col-span-8">
-          <BreakingNewsTicker items={tickers} />
-        </div>
-        <div className="lg:col-span-4">
-          <WeatherCard weather={weather} />
-        </div>
+      {/* 1. Breaking News Ticker (weather card lives in the header) */}
+      <section aria-label="Live updates">
+        <BreakingNewsTicker items={tickers} />
       </section>
 
       {/* 2. Top Leaderboard Ad Slot */}
@@ -101,7 +88,10 @@ export const HomepageView: React.FC = async () => {
         <ArticleHero leadArticle={leadArticle} />
       </section>
 
-      {/* 4. 12-Column Newspaper Layout Grid (8 cols Main / 4 cols Sidebar) */}
+      {/* 4. Latest News (full width, 5 items) */}
+      {latestNews}
+
+      {/* 5. 12-Column Grid: Special Reports (8 cols) / Ad + Newsletter Sidebar (4 cols) */}
       <section
         aria-label="Main newspaper narrative and trending sidebar"
         className="pt-2"

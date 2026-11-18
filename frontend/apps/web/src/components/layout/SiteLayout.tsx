@@ -3,16 +3,18 @@ import { Masthead } from "./Masthead";
 import { CategoryNav } from "./CategoryNav";
 import { Footer } from "./Footer";
 import { Container } from "@/design-system/primitives/Container";
+import type { WeatherData } from "@/features/weather/types";
 
 export interface SiteLayoutProps {
   children: React.ReactNode;
+  weather?: WeatherData | null;
 }
 
-export const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
+export const SiteLayout: React.FC<SiteLayoutProps> = ({ children, weather = null }) => {
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground selection:bg-primary/20 selection:text-primary">
       {/* Newspaper Header & Masthead */}
-      <Masthead />
+      <Masthead weather={weather} />
 
       {/* Sticky Category Navigation */}
       <Suspense

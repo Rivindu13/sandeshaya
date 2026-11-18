@@ -22,7 +22,7 @@ export const CategoryNav: React.FC = () => {
         className="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur-md shadow-xs"
         data-testid="category-nav"
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex items-center justify-between px-4 sm:px-6 md:px-[2cm]">
           {/* Mobile hamburger & brand name */}
           <div className="flex items-center lg:hidden py-2">
             <IconButton
@@ -127,7 +127,6 @@ export const CategoryNav: React.FC = () => {
                   d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"
                 />
               </svg>
-              <span className="hidden sm:inline">සොයන්න</span>
             </Link>
           </div>
         </div>

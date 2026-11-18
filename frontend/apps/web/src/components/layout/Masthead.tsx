@@ -2,8 +2,14 @@ import React from "react";
 import Link from "next/link";
 import { PUBLIC_ROUTES, ADMIN_ROUTES } from "@/constants/routes";
 import { ClientDate } from "./ClientDate";
+import { WeatherCard } from "@/features/weather/components/WeatherCard";
+import type { WeatherData } from "@/features/weather/types";
 
-export const Masthead: React.FC = () => {
+export interface MastheadProps {
+  weather?: WeatherData | null;
+}
+
+export const Masthead: React.FC<MastheadProps> = ({ weather = null }) => {
   return (
     <header role="banner" className="border-b border-border bg-card">
       {/* Accessible Skip-to-Content Link */}
@@ -16,7 +22,7 @@ export const Masthead: React.FC = () => {
 
       {/* Top Utility Bar */}
       <div className="border-b border-border/60 bg-muted/30">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-1.5 text-xs text-muted-foreground sm:px-6 lg:px-8">
+        <div className="mx-auto flex items-center justify-between px-4 py-1.5 text-xs text-muted-foreground sm:px-6 md:px-[2cm]">
           <div className="flex items-center flex-wrap gap-x-2">
             <span className="font-medium text-foreground">
               <ClientDate />
@@ -66,22 +72,35 @@ export const Masthead: React.FC = () => {
       </div>
 
       {/* Main Newspaper Masthead Branding */}
-      <div className="mx-auto flex max-w-7xl flex-col items-center justify-center px-4 py-5 text-center sm:px-6 sm:py-7 lg:px-8">
-        <Link
-          href={PUBLIC_ROUTES.HOME}
-          className="group flex flex-col items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm"
-          aria-label="සන්දේශය (Sandeshaya) Digital News - මුල් පිටුව"
-        >
-          <span className="text-4xl sm:text-6xl font-black tracking-tight text-primary transition-transform group-hover:scale-[1.01]">
-            සන්දේශය
-          </span>
-          <span className="mt-1 text-xs sm:text-sm font-bold tracking-[0.25em] sm:tracking-[0.3em] uppercase text-foreground group-hover:text-primary transition-colors">
-            SANDESHAYA • NATIONAL DIGITAL JOURNALISM
-          </span>
-        </Link>
-        <p className="mt-2 text-xs text-muted-foreground italic max-w-lg hidden sm:block">
-          &ldquo;සත්‍යය සහ සාධාරණත්වය උදෙසා අපක්ෂපාතී ජාතික පුවත් සේවාව&rdquo;
-        </p>
+      <div className="bg-black">
+        <div className="mx-auto flex items-center px-4 py-5 sm:px-6 sm:py-7 md:px-[2cm]">
+          <Link
+            href={PUBLIC_ROUTES.HOME}
+            className="group inline-flex flex-col items-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black rounded-sm"
+            aria-label="සංදේශය (Sandeshaya) Digital News - මුල් පිටුව"
+          >
+            <span className="text-5xl sm:text-7xl font-black leading-none tracking-wide text-white">
+              සංදේශය
+            </span>
+            <span className="mt-2 flex gap-[3px]" aria-hidden="true">
+              {"SANDESHAYA".split("").map((letter, i) => (
+                <span
+                  key={i}
+                  className="flex h-4 w-3.5 items-center justify-center rounded-[2px] bg-white text-[10px] font-bold leading-none text-black sm:h-5 sm:w-[18px] sm:text-xs"
+                >
+                  {letter}
+                </span>
+              ))}
+            </span>
+            <span className="sr-only">SANDESHAYA • NATIONAL DIGITAL JOURNALISM</span>
+          </Link>
+
+          {weather && (
+            <div className="ml-auto hidden w-80 md:block">
+              <WeatherCard weather={weather} />
+            </div>
+          )}
+        </div>
       </div>
     </header>
   );

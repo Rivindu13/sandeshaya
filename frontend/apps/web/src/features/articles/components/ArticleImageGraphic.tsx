@@ -8,6 +8,8 @@ export interface ArticleImageGraphicProps {
   aspectRatio?: "16:9" | "4:3" | "wide";
   className?: string;
   isHero?: boolean;
+  /** Show the category label and photo-credit/verified overlays. Defaults to true. */
+  showLabels?: boolean;
 }
 
 export const ArticleImageGraphic: React.FC<ArticleImageGraphicProps> = ({
@@ -17,6 +19,7 @@ export const ArticleImageGraphic: React.FC<ArticleImageGraphicProps> = ({
   aspectRatio = "16:9",
   className = "",
   isHero = false,
+  showLabels = true,
 }) => {
   if (imageUrl) {
     return (
@@ -26,11 +29,13 @@ export const ArticleImageGraphic: React.FC<ArticleImageGraphicProps> = ({
           alt={title}
           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
-        <div className="absolute bottom-2 right-2 flex items-center gap-1 rounded bg-black/75 px-2 py-0.5 text-[10px] font-semibold text-white/90 backdrop-blur-xs">
-          <span>© සන්දේශය</span>
-          <span className="text-white/50">•</span>
-          <span>Verified Media</span>
-        </div>
+        {showLabels && (
+          <div className="absolute bottom-2 right-2 flex items-center gap-1 rounded bg-black/75 px-2 py-0.5 text-[10px] font-semibold text-white/90 backdrop-blur-xs">
+            <span>© සන්දේශය</span>
+            <span className="text-white/50">•</span>
+            <span>Verified Media</span>
+          </div>
+        )}
       </div>
     );
   }
@@ -252,13 +257,17 @@ export const ArticleImageGraphic: React.FC<ArticleImageGraphicProps> = ({
       {theme.svgPattern}
 
       {/* Top watermark badge */}
-      <div className="relative z-10 flex items-center justify-between">
-        <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-xs font-bold tracking-wide backdrop-blur-md ${theme.accentBg}`}
-        >
-          <span aria-hidden="true">{theme.icon}</span>
-          <span>{theme.labelSinhala}</span>
-        </span>
+      <div
+        className={`relative z-10 flex items-center ${showLabels ? "justify-between" : "justify-end"}`}
+      >
+        {showLabels && (
+          <span
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-xs font-bold tracking-wide backdrop-blur-md ${theme.accentBg}`}
+          >
+            <span aria-hidden="true">{theme.icon}</span>
+            <span>{theme.labelSinhala}</span>
+          </span>
+        )}
         <span className="text-[10px] font-bold tracking-widest text-white/40 uppercase">
           SANDESHAYA
         </span>
@@ -281,15 +290,17 @@ export const ArticleImageGraphic: React.FC<ArticleImageGraphicProps> = ({
       </div>
 
       {/* Bottom Authenticity Watermark */}
-      <div className="relative z-10 flex items-center justify-between pt-2 border-t border-white/10 text-[10px] text-white/60">
-        <span className="font-medium truncate max-w-[200px]">
-          ඡායාරූප: සන්දේශය මාධ්‍ය අංශය
-        </span>
-        <span className="flex items-center gap-1 shrink-0 font-semibold text-white/80 bg-black/60 px-2 py-0.5 rounded">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-          <span>තහවුරු කළ ඡායාරූප</span>
-        </span>
-      </div>
+      {showLabels && (
+        <div className="relative z-10 flex items-center justify-between pt-2 border-t border-white/10 text-[10px] text-white/60">
+          <span className="font-medium truncate max-w-[200px]">
+            ඡායාරූප: සන්දේශය මාධ්‍ය අංශය
+          </span>
+          <span className="flex items-center gap-1 shrink-0 font-semibold text-white/80 bg-black/60 px-2 py-0.5 rounded">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+            <span>තහවුරු කළ ඡායාරූප</span>
+          </span>
+        </div>
+      )}
     </div>
   );
 };
