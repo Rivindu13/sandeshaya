@@ -3,17 +3,16 @@ import { WeatherData } from "../types";
 
 export interface WeatherCardProps {
   weather: WeatherData | null;
+  /** Optional line shown across the top of the card, e.g. today's date. */
+  topLine?: React.ReactNode;
 }
 
-export const WeatherCard: React.FC<WeatherCardProps> = ({ weather }) => {
+export const WeatherCard: React.FC<WeatherCardProps> = ({ weather, topLine }) => {
   // Graceful degradation: return null if weather fetch failed
   if (!weather) return null;
 
-  return (
-    <div
-      aria-label="කාලගුණ තොරතුරු (Weather conditions)"
-      className="h-12 rounded-lg border border-border bg-card px-3 sm:px-4 shadow-xs flex items-center justify-between text-xs"
-    >
+  const conditions = (
+    <div className="h-12 flex items-center justify-between">
       <div className="flex items-center gap-2.5">
         <span className="text-xl shrink-0" aria-hidden="true">
           🌤️
@@ -38,6 +37,20 @@ export const WeatherCard: React.FC<WeatherCardProps> = ({ weather }) => {
           </div>
         </div>
       </div>
+    </div>
+  );
+
+  return (
+    <div
+      aria-label="කාලගුණ තොරතුරු (Weather conditions)"
+      className="rounded-lg border border-border bg-card px-3 sm:px-4 shadow-xs text-xs"
+    >
+      {topLine && (
+        <div className="pt-2 pb-1.5 border-b border-border font-medium text-foreground">
+          {topLine}
+        </div>
+      )}
+      {conditions}
     </div>
   );
 };

@@ -22,6 +22,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.APP_URL || "http://localhost:3000"),
 };
 
+// Applies the reader's saved theme before first paint, so light mode doesn't flash dark.
+const themeInitScript = `try{var t=localStorage.getItem("sandeshaya-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -30,8 +33,14 @@ export default function RootLayout({
   return (
     <html
       lang="si"
+      data-theme="dark"
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <head>
+        {/* Plain inline script so it runs while the HTML is parsed, before first paint */}
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className="min-h-full flex flex-col bg-background text-foreground">
         {children}
       </body>

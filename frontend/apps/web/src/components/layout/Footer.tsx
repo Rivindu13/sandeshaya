@@ -10,6 +10,7 @@ export const Footer: React.FC = () => {
     <footer
       aria-label="අඩවි පාදකය (Site Footer)"
       className="mt-auto border-t border-border bg-card"
+      data-theme="dark"
     >
       <div className="mx-auto px-4 py-12 sm:px-6 md:px-[2cm]">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4 lg:grid-cols-5">
@@ -53,7 +54,7 @@ export const Footer: React.FC = () => {
                 <li key={cat.slug}>
                   <Link
                     href={PUBLIC_ROUTES.CATEGORY(cat.slug)}
-                    className="text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-1.5"
+                    className="text-muted-foreground hover:text-foreground transition-colors inline-flex items-center gap-1.5"
                   >
                     <span
                       className="h-1.5 w-1.5 rounded-full bg-primary/60"

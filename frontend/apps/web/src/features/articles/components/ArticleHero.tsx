@@ -55,7 +55,7 @@ export const ArticleHero: React.FC<ArticleHeroProps> = ({ leadArticle }) => {
             </div>
 
             {/* Headline */}
-            <h1 className="text-2xl sm:text-3xl lg:text-3xl xl:text-4xl font-extrabold leading-tight text-foreground tracking-tight group-hover:text-primary transition-colors">
+            <h1 className="text-2xl sm:text-3xl lg:text-3xl xl:text-4xl font-extrabold leading-tight text-foreground tracking-tight transition-colors">
               <Link
                 href={articleUrl}
                 className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xs"

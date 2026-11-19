@@ -145,7 +145,7 @@ export const ArticleListClient: React.FC<ArticleListClientProps> = ({
                     <td className="px-4 py-3 font-semibold text-foreground max-w-sm">
                       <Link
                         href={ADMIN_ROUTES.ARTICLE_EDIT(article.id)}
-                        className="hover:text-primary transition-colors block truncate"
+                        className="transition-colors block truncate"
                       >
                         {article.title}
                       </Link>

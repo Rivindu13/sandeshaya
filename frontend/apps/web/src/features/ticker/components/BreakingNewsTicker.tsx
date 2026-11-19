@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 import { TickerItem } from "../types";
 
@@ -8,114 +8,100 @@ export interface BreakingNewsTickerProps {
   items: TickerItem[];
 }
 
+/** Scroll speed of the headline strip, in pixels per second. */
+const SCROLL_SPEED_PX_PER_SEC = 70;
+
+/**
+ * Breaking news bar: the headlines enter from the right edge, then keep
+ * repeating in one unbroken line (headline 1, 2, 3, 1, 2, 3, ...) moving
+ * right to left. Hovering or focusing a headline pauses the scroll.
+ *
+ * The strip holds two identical copies of the headlines. The loop moves it
+ * left by exactly one copy, at which point the second copy sits where the
+ * first one started, so the restart is invisible.
+ */
 export const BreakingNewsTicker: React.FC<BreakingNewsTickerProps> = ({ items }) => {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const copyRef = useRef<HTMLDivElement>(null);
 
+  // Keep a constant reading speed no matter how long the headlines are or
+  // how wide the bar is.
   useEffect(() => {
-    if (items.length <= 1 || isPaused) return;
+    const viewport = viewportRef.current;
+    const copy = copyRef.current;
+    if (!viewport || !copy) return;
 
-    const interval = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % items.length);
-    }, 5000);
+    const updateTiming = () => {
+      const enterSeconds = viewport.clientWidth / SCROLL_SPEED_PX_PER_SEC;
+      const loopSeconds = Math.max(copy.offsetWidth / SCROLL_SPEED_PX_PER_SEC, 10);
+      viewport.style.setProperty("--ticker-enter-duration", `${enterSeconds}s`);
+      viewport.style.setProperty("--ticker-loop-duration", `${loopSeconds}s`);
+    };
 
-    return () => clearInterval(interval);
-  }, [items.length, isPaused]);
+    updateTiming();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(updateTiming);
+    observer.observe(viewport);
+    observer.observe(copy);
+    return () => observer.disconnect();
+  }, [items]);
 
   if (!items || items.length === 0) return null;
 
-  const currentItem = items[currentIndex];
-
-  const handleNext = () => {
-    setCurrentIndex((prev) => (prev + 1) % items.length);
-  };
-
-  const handlePrev = () => {
-    setCurrentIndex((prev) => (prev - 1 + items.length) % items.length);
-  };
+  // One copy of the headlines. Every headline is followed by a separator, so
+  // the gap between the last and the first headline matches all the others.
+  const renderCopy = (isDuplicate: boolean) =>
+    items.map((item) => (
+      <React.Fragment key={item.id}>
+        {item.linkUrl ? (
+          <Link
+            href={item.linkUrl}
+            tabIndex={isDuplicate ? -1 : undefined}
+            className="shrink-0 text-foreground font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xs"
+          >
+            {item.text}
+          </Link>
+        ) : (
+          <span className="shrink-0 text-foreground font-semibold">{item.text}</span>
+        )}
+        <span
+          className="mx-10 sm:mx-14 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
+          aria-hidden="true"
+        />
+      </React.Fragment>
+    ));
 
   return (
     <div
       role="region"
       aria-label="උණුසුම් පුවත් තීරුව (Breaking News Ticker)"
-      aria-live="polite"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      className="flex items-center h-12 rounded-lg border border-border bg-card px-3 sm:px-4 text-sm shadow-xs overflow-hidden"
+      className="flex items-center h-12 rounded-lg border border-border bg-card text-sm shadow-xs overflow-hidden"
     >
-      {/* Live Badge */}
-      <div className="flex items-center gap-1.5 shrink-0 bg-primary text-primary-foreground font-black text-[11px] uppercase px-2.5 py-1 rounded-xs tracking-wider mr-3 shadow-xs">
+      {/* Live Badge: full-height red tab with an arrow point on the right */}
+      <div
+        className="relative z-10 flex items-center gap-1.5 shrink-0 self-stretch bg-primary text-primary-foreground font-black text-xs uppercase pl-3 sm:pl-4 pr-6 tracking-wider"
+        style={{ clipPath: "polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%)" }}
+      >
         <span className="relative flex h-2 w-2">
           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
           <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
         </span>
-        <span>උණුසුම්</span>
+        <span className="whitespace-nowrap">උණුසුම් පුවත්</span>
       </div>
 
-      {/* Headline Text */}
-      <div className="flex-1 overflow-hidden">
-        {currentItem.linkUrl ? (
-          <Link
-            href={currentItem.linkUrl}
-            className="text-foreground font-semibold hover:text-primary transition-colors truncate block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xs"
-          >
-            {currentItem.text}
-          </Link>
-        ) : (
-          <span className="text-foreground font-semibold truncate block">
-            {currentItem.text}
-          </span>
-        )}
-      </div>
-
-      {/* Controls & Counter */}
-      {items.length > 1 && (
-        <div className="flex items-center gap-2 text-xs text-muted-foreground ml-3 shrink-0">
-          <span className="hidden sm:inline font-mono font-medium">
-            {currentIndex + 1} / {items.length}
-          </span>
-          <div className="flex items-center gap-0.5">
-            <button
-              onClick={handlePrev}
-              aria-label="Previous breaking news item"
-              className="p-1 hover:text-foreground hover:bg-secondary rounded transition-colors cursor-pointer"
-            >
-              <svg
-                className="h-3.5 w-3.5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M15 19l-7-7 7-7"
-                />
-              </svg>
-            </button>
-            <button
-              onClick={handleNext}
-              aria-label="Next breaking news item"
-              className="p-1 hover:text-foreground hover:bg-secondary rounded transition-colors cursor-pointer"
-            >
-              <svg
-                className="h-3.5 w-3.5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M9 5l7 7-7 7"
-                />
-              </svg>
-            </button>
+      {/* Scrolling headlines */}
+      <div ref={viewportRef} className="ticker-viewport relative flex-1 self-stretch overflow-hidden">
+        <div className="ticker-enter h-full">
+          <div className="ticker-track flex h-full items-center whitespace-nowrap">
+            <div ref={copyRef} className="flex shrink-0 items-center">
+              {renderCopy(false)}
+            </div>
+            <div className="flex shrink-0 items-center" aria-hidden="true">
+              {renderCopy(true)}
+            </div>
           </div>
         </div>
-      )}
+      </div>
     </div>
   );
 };

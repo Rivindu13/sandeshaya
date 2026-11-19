@@ -32,7 +32,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
           nameSinhala={article.category.nameSinhala}
           className="mb-1.5"
         />
-        <h4 className="text-sm font-bold leading-snug group-hover:text-primary transition-colors line-clamp-2">
+        <h4 className="text-sm font-bold leading-snug transition-colors line-clamp-2">
           <Link
             href={articleUrl}
             className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xs"
@@ -78,7 +78,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
               nameSinhala={article.category.nameSinhala}
             />
           </div>
-          <h3 className="text-base sm:text-lg font-bold leading-snug text-foreground group-hover:text-primary transition-colors">
+          <h3 className="text-base sm:text-lg font-bold leading-snug text-foreground transition-colors">
             <Link
               href={articleUrl}
               className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xs"
@@ -126,7 +126,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
             nameSinhala={article.category.nameSinhala}
           />
         </div>
-        <h3 className="text-base font-bold leading-snug text-foreground group-hover:text-primary transition-colors line-clamp-2">
+        <h3 className="text-base font-bold leading-snug text-foreground transition-colors line-clamp-2">
           <Link
             href={articleUrl}
             className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xs"

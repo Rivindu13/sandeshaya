@@ -291,13 +291,9 @@ export const ArticleImageGraphic: React.FC<ArticleImageGraphicProps> = ({
 
       {/* Bottom Authenticity Watermark */}
       {showLabels && (
-        <div className="relative z-10 flex items-center justify-between pt-2 border-t border-white/10 text-[10px] text-white/60">
+        <div className="relative z-10 flex items-center pt-2 border-t border-white/10 text-[10px] text-white/60">
           <span className="font-medium truncate max-w-[200px]">
             ඡායාරූප: සන්දේශය මාධ්‍ය අංශය
-          </span>
-          <span className="flex items-center gap-1 shrink-0 font-semibold text-white/80 bg-black/60 px-2 py-0.5 rounded">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-            <span>තහවුරු කළ ඡායාරූප</span>
           </span>
         </div>
       )}

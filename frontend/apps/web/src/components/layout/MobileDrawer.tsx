@@ -53,6 +53,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({ isOpen, onClose }) =
       aria-modal="true"
       aria-label="සංචලන මෙනුව (Navigation Menu)"
       className="fixed inset-0 z-50 flex lg:hidden"
+      data-theme="dark"
     >
       {/* Dimmed Backdrop */}
       <div

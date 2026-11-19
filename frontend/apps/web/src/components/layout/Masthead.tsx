@@ -11,7 +11,7 @@ export interface MastheadProps {
 
 export const Masthead: React.FC<MastheadProps> = ({ weather = null }) => {
   return (
-    <header role="banner" className="border-b border-border bg-card">
+    <header role="banner" className="border-b border-border bg-card" data-theme="dark">
       {/* Accessible Skip-to-Content Link */}
       <a
         href="#main-content"
@@ -21,25 +21,14 @@ export const Masthead: React.FC<MastheadProps> = ({ weather = null }) => {
       </a>
 
       {/* Top Utility Bar */}
-      <div className="border-b border-border/60 bg-muted/30">
-        <div className="mx-auto flex items-center justify-between px-4 py-1.5 text-xs text-muted-foreground sm:px-6 md:px-[2cm]">
-          <div className="flex items-center flex-wrap gap-x-2">
-            <span className="font-medium text-foreground">
-              <ClientDate />
-            </span>
-            <span className="text-border" aria-hidden="true">
-              •
-            </span>
-            <span className="hidden sm:inline">
-              ශ්‍රී ලංකා සම්මත වේලාව (Colombo, Sri Lanka)
-            </span>
-            <span className="sm:hidden">Colombo, LK</span>
-          </div>
+      <div className="bg-black">
+        {/* The date lives in the weather card; the top bar holds only the staff/search links */}
+        <div className="mx-auto flex items-center justify-end px-4 py-1.5 text-xs text-muted-foreground sm:px-6 md:px-[2cm]">
 
           <div className="flex items-center gap-4">
             <Link
               href={PUBLIC_ROUTES.SEARCH}
-              className="hover:text-primary transition-colors flex items-center gap-1 font-medium sm:hidden"
+              className="hover:text-foreground transition-colors flex items-center gap-1 font-medium sm:hidden"
               aria-label="Search articles"
             >
               <svg
@@ -60,7 +49,7 @@ export const Masthead: React.FC<MastheadProps> = ({ weather = null }) => {
             </Link>
             <Link
               href={ADMIN_ROUTES.LOGIN}
-              className="hover:text-primary transition-colors font-medium flex items-center gap-1 text-xs"
+              className="hover:text-foreground transition-colors font-medium flex items-center gap-1 text-xs"
             >
               <span>කර්තෘ පිවිසුම</span>
               <span className="hidden md:inline text-muted-foreground font-normal">
@@ -97,7 +86,7 @@ export const Masthead: React.FC<MastheadProps> = ({ weather = null }) => {
 
           {weather && (
             <div className="ml-auto hidden w-80 md:block">
-              <WeatherCard weather={weather} />
+              <WeatherCard weather={weather} topLine={<ClientDate />} />
             </div>
           )}
         </div>

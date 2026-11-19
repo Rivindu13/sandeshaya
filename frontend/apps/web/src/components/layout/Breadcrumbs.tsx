@@ -54,7 +54,7 @@ export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ items, className = "" 
               ) : (
                 <Link
                   href={item.href}
-                  className="hover:text-primary transition-colors font-medium hover:underline underline-offset-2"
+                  className="transition-colors font-medium hover:underline underline-offset-2"
                 >
                   {item.label}
                 </Link>

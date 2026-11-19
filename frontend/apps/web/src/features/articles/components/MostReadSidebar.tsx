@@ -45,8 +45,8 @@ export const MostReadSidebar: React.FC<MostReadSidebarProps> = ({ articles }) =>
                   index === 0
                     ? "text-primary"
                     : index < 3
-                      ? "text-foreground/70 group-hover:text-primary"
-                      : "text-muted-foreground/40 group-hover:text-primary"
+                      ? "text-foreground/70"
+                      : "text-muted-foreground/40"
                 }`}
                 aria-label={`Rank ${index + 1}`}
               >
@@ -62,7 +62,7 @@ export const MostReadSidebar: React.FC<MostReadSidebarProps> = ({ articles }) =>
                     nameSinhala={article.category.nameSinhala}
                   />
                 </div>
-                <h4 className="text-sm font-bold leading-snug text-foreground group-hover:text-primary transition-colors line-clamp-2">
+                <h4 className="text-sm font-bold leading-snug text-foreground transition-colors line-clamp-2">
                   <Link
                     href={PUBLIC_ROUTES.ARTICLE(article.slug)}
                     className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xs"

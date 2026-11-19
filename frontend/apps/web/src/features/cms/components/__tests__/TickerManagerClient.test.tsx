@@ -27,9 +27,11 @@ describe("TickerManagerClient", () => {
     render(<TickerManagerClient initialItems={mockItems} />);
 
     expect(screen.getByText("Breaking News Ticker Manager")).toBeInTheDocument();
+    // Once in the table, twice in the live preview ticker (its looping strip
+    // holds a visible copy and a hidden repeat copy).
     expect(
       screen.getAllByText("විශේෂ කාලගුණ නිවේදනය: බස්නාහිර සහ දකුණු පළාත්වලට තද වැසි")
-    ).toHaveLength(2);
+    ).toHaveLength(3);
     expect(screen.getByText("Urgent")).toBeInTheDocument();
     expect(screen.getByText("● Active")).toBeInTheDocument();
     expect(screen.getByText("○ Paused")).toBeInTheDocument();

@@ -7,6 +7,7 @@ import { CATEGORIES } from "@/constants/categories";
 import { PUBLIC_ROUTES } from "@/constants/routes";
 import { IconButton } from "@/components/ui";
 import { MobileDrawer } from "./MobileDrawer";
+import { ThemeToggle } from "./ThemeToggle";
 
 export const CategoryNav: React.FC = () => {
   const pathname = usePathname();
@@ -21,6 +22,7 @@ export const CategoryNav: React.FC = () => {
         aria-label="පුවත් අංශ සංචලනය (Category Navigation)"
         className="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur-md shadow-xs"
         data-testid="category-nav"
+        data-theme="dark"
       >
         <div className="mx-auto flex items-center justify-between px-4 sm:px-6 md:px-[2cm]">
           {/* Mobile hamburger & brand name */}
@@ -128,6 +130,7 @@ export const CategoryNav: React.FC = () => {
                 />
               </svg>
             </Link>
+            <ThemeToggle />
           </div>
         </div>
       </nav>

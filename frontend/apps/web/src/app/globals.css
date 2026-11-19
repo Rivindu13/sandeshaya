@@ -1,39 +1,13 @@
 @import "tailwindcss";
 
+/* `dark:` utilities follow the data-theme attribute, not the OS setting */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /* ==========================================================================
-   Sandeshaya Design System — CSS Tokens & Theme Foundations
+   Sandeshaya Design System — CSS Tokens & Theme Foundations (dark + light)
    ========================================================================== */
 
 :root {
-  /* Brand Crimson Palette */
-  --color-brand-primary: #b91c1c;
-  --color-brand-primary-hover: #991b1b;
-  --color-brand-primary-active: #7f1d1d;
-  --color-brand-primary-subtle: #fee2e2;
-
-  /* Neutrals & Surfaces */
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --card: #ffffff;
-  --card-foreground: #0f172a;
-  --popover: #ffffff;
-  --popover-foreground: #0f172a;
-
-  /* Semantics */
-  --primary: var(--color-brand-primary);
-  --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #1e293b;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #fee2e2;
-  --accent-foreground: #991b1b;
-  --destructive: #ef4444;
-  --destructive-foreground: #ffffff;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: var(--color-brand-primary);
-
   /* News Category Signatures */
   --category-politics: #b91c1c;
   --category-economy: #1d4ed8;
@@ -102,33 +76,84 @@
   --font-mono: var(--font-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-brand-primary: #dc2626;
-    --color-brand-primary-hover: #ef4444;
-    --color-brand-primary-active: #b91c1c;
-    --color-brand-primary-subtle: #450a0a;
+/* ==========================================================================
+   Color Themes
+   Dark is the default. <html data-theme="light"> switches the page to light.
+   Any element with data-theme="dark" (header, nav bar, footer, mobile drawer)
+   keeps the dark palette in both modes.
+   ========================================================================== */
 
-    --background: #090d16;
-    --foreground: #f8fafc;
-    --card: #111827;
-    --card-foreground: #f8fafc;
-    --popover: #111827;
-    --popover-foreground: #f8fafc;
-    --primary: var(--color-brand-primary);
-    --primary-foreground: #ffffff;
-    --secondary: #1f2937;
-    --secondary-foreground: #f8fafc;
-    --muted: #1e293b;
-    --muted-foreground: #94a3b8;
-    --accent: #37181d;
-    --accent-foreground: #fca5a5;
-    --destructive: #7f1d1d;
-    --destructive-foreground: #ffffff;
-    --border: #1f2937;
-    --input: #1f2937;
-    --ring: #dc2626;
-  }
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Brand Crimson Palette */
+  --color-brand-primary: #dc2626;
+  --color-brand-primary-hover: #ef4444;
+  --color-brand-primary-active: #b91c1c;
+  --color-brand-primary-subtle: #450a0a;
+
+  /* Neutrals & Surfaces */
+  --background: #090d16;
+  --foreground: #f8fafc;
+  --card: #111827;
+  --card-foreground: #f8fafc;
+  --popover: #111827;
+  --popover-foreground: #f8fafc;
+
+  /* Semantics */
+  --primary: var(--color-brand-primary);
+  --primary-foreground: #ffffff;
+  --secondary: #1f2937;
+  --secondary-foreground: #f8fafc;
+  --muted: #1e293b;
+  --muted-foreground: #94a3b8;
+  --accent: #37181d;
+  --accent-foreground: #fca5a5;
+  --destructive: #7f1d1d;
+  --destructive-foreground: #ffffff;
+  --border: #1f2937;
+  --input: #1f2937;
+  --ring: #dc2626;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Brand Crimson Palette */
+  --color-brand-primary: #b91c1c;
+  --color-brand-primary-hover: #991b1b;
+  --color-brand-primary-active: #7f1d1d;
+  --color-brand-primary-subtle: #fee2e2;
+
+  /* Neutrals & Surfaces: white page, off-white cards, black text */
+  --background: #ffffff;
+  --foreground: #0a0a0a;
+  --card: #f4f4f5;
+  --card-foreground: #0a0a0a;
+  --popover: #f4f4f5;
+  --popover-foreground: #0a0a0a;
+
+  /* Semantics */
+  --primary: var(--color-brand-primary);
+  --primary-foreground: #ffffff;
+  --secondary: #e9e9ec;
+  --secondary-foreground: #18181b;
+  --muted: #efeff1;
+  --muted-foreground: #52525b;
+  --accent: #fee2e2;
+  --accent-foreground: #991b1b;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: #e4e4e7;
+  --input: #e4e4e7;
+  --ring: var(--color-brand-primary);
+}
+
+/* Elements that stay dark set their own text color so it doesn't inherit
+   the light page's black text. */
+[data-theme="dark"] {
+  color: var(--foreground);
 }
 
 /* ==========================================================================
@@ -147,6 +172,62 @@ body {
 :focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Breaking News Ticker: headlines repeat in one unbroken line (1, 2, 3, 1,
+   2, 3, ...), moving from the right edge to the left edge.
+   1. .ticker-enter slides the strip in from just past the right edge (once).
+   2. .ticker-track then loops forever. It holds two identical copies of the
+      headlines; moving it left by -50% (one copy) lands the second copy
+      exactly where the first began, so the restart can't be seen.
+   ========================================================================== */
+
+.ticker-enter {
+  animation: ticker-enter var(--ticker-enter-duration, 15s) linear 1 both;
+}
+
+.ticker-track {
+  width: max-content;
+  animation: ticker-loop var(--ticker-loop-duration, 30s) linear infinite;
+  animation-delay: var(--ticker-enter-duration, 15s);
+  will-change: transform;
+}
+
+.ticker-viewport:hover .ticker-enter,
+.ticker-viewport:hover .ticker-track,
+.ticker-viewport:focus-within .ticker-enter,
+.ticker-viewport:focus-within .ticker-track {
+  animation-play-state: paused;
+}
+
+@keyframes ticker-enter {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes ticker-loop {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-enter,
+  .ticker-track {
+    animation: none;
+  }
+
+  .ticker-track {
+    padding-left: 0.75rem;
+  }
 }
 
 /* Typography Foundation Utilities */

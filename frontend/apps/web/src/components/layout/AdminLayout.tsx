@@ -108,7 +108,7 @@ const AdminLayoutInner: React.FC<AdminLayoutProps> = ({ children }) => {
         <Link
           href={PUBLIC_ROUTES.HOME}
           target="_blank"
-          className="flex items-center gap-2 text-xs font-medium text-muted-foreground hover:text-primary transition-colors"
+          className="flex items-center gap-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
         >
           <span>↗</span> View Public Website
         </Link>
