@@ -14,6 +14,8 @@ export const ADMIN_ROUTES = {
   MEDIA: "/admin/media",
   TICKER: "/admin/ticker",
   ADS: "/admin/ads",
+  USERS: "/admin/users",
+  PROFILE: "/admin/profile",
 } as const;
 
 export const API_ROUTES = {

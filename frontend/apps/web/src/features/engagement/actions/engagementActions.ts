@@ -2,6 +2,21 @@
 
 import { z } from "zod";
 import { createSafeAction } from "@/lib/safe-action";
+import { recordArticleView } from "@/features/articles/queries/articleQueries";
+
+/**
+ * Counts one view of an article. Called from the reader's browser when an
+ * article page opens (not when a link is merely preloaded), so each visit to
+ * the page counts once.
+ */
+export const recordView = createSafeAction(
+  z.object({ articleSlug: z.string().min(1).max(200) }),
+  async ({ articleSlug }) => {
+    const viewCount = recordArticleView(articleSlug);
+    if (viewCount === null) throw new Error("Article not found");
+    return { articleSlug, viewCount };
+  }
+);
 
 const submitCommentSchema = z.object({
   articleSlug: z.string().min(1),

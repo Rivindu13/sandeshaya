@@ -10,6 +10,8 @@ export interface ArticleImageGraphicProps {
   isHero?: boolean;
   /** Show the category label and photo-credit/verified overlays. Defaults to true. */
   showLabels?: boolean;
+  /** Small thumbnail: just the background and a small centre icon, no text. */
+  compact?: boolean;
 }
 
 export const ArticleImageGraphic: React.FC<ArticleImageGraphicProps> = ({
@@ -20,6 +22,7 @@ export const ArticleImageGraphic: React.FC<ArticleImageGraphicProps> = ({
   className = "",
   isHero = false,
   showLabels = true,
+  compact = false,
 }) => {
   if (imageUrl) {
     return (
@@ -29,7 +32,7 @@ export const ArticleImageGraphic: React.FC<ArticleImageGraphicProps> = ({
           alt={title}
           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
-        {showLabels && (
+        {showLabels && !compact && (
           <div className="absolute bottom-2 right-2 flex items-center gap-1 rounded bg-black/75 px-2 py-0.5 text-[10px] font-semibold text-white/90 backdrop-blur-xs">
             <span>© සන්දේශය</span>
             <span className="text-white/50">•</span>
@@ -248,6 +251,19 @@ export const ArticleImageGraphic: React.FC<ArticleImageGraphicProps> = ({
       : aspectRatio === "4:3"
         ? "aspect-4/3"
         : "aspect-16/9";
+
+  if (compact) {
+    return (
+      <div
+        className={`relative w-full h-full overflow-hidden bg-linear-to-br ${theme.gradient} text-white flex items-center justify-center ${className}`}
+      >
+        {theme.svgPattern}
+        <span className="relative z-10 text-lg opacity-80" aria-hidden="true">
+          {theme.icon}
+        </span>
+      </div>
+    );
+  }
 
   return (
     <div

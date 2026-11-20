@@ -7,6 +7,8 @@ import { MostReadSidebar } from "../components/MostReadSidebar";
 import { EditorialLayoutGrid } from "@/design-system/primitives/Grid";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { EmptyState } from "@/components/ui";
+import { AdBanner } from "@/features/ads/components/AdBanner";
+import { getAdForPlacement } from "@/features/ads/queries/adQueries";
 
 export interface CategoryViewProps {
   slug: string;
@@ -19,9 +21,10 @@ export const CategoryView: React.FC<CategoryViewProps> = async ({ slug }) => {
     notFound();
   }
 
-  const [articles, mostRead] = await Promise.all([
+  const [articles, mostRead, leaderboardAd] = await Promise.all([
     getArticlesByCategory(slug),
     getMostReadArticles(5),
+    getAdForPlacement("category-leaderboard"),
   ]);
 
   const mainContent =
@@ -33,7 +36,13 @@ export const CategoryView: React.FC<CategoryViewProps> = async ({ slug }) => {
     ) : (
       <div className="space-y-4">
         {articles.map((article) => (
-          <ArticleCard key={article.id} article={article} variant="horizontal" />
+          <ArticleCard
+            key={article.id}
+            article={article}
+            variant="horizontal"
+            showCategory={false}
+            showByline={false}
+          />
         ))}
       </div>
     );
@@ -48,6 +57,11 @@ export const CategoryView: React.FC<CategoryViewProps> = async ({ slug }) => {
         ]}
       />
 
+      {/* 728×90 leaderboard ad between the breadcrumbs and the category title */}
+      <section aria-label="Sponsored advertisement">
+        <AdBanner ad={leaderboardAd} slot="category-leaderboard" />
+      </section>
+
       {/* Category Header */}
       <div className="border-b border-border pb-6">
         <span className="text-xs font-bold uppercase tracking-widest text-primary">
@@ -56,7 +70,6 @@ export const CategoryView: React.FC<CategoryViewProps> = async ({ slug }) => {
         <h1 className="mt-1 text-3xl sm:text-4xl font-extrabold text-foreground">
           {category.nameSinhala} ({category.name})
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">{category.description}</p>
       </div>
 
       <div className="pt-2">

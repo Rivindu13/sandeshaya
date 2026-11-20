@@ -1,0 +1,26 @@
+import React from "react";
+import { getSession } from "@/lib/auth";
+import { listUsers } from "../server/userStore";
+import { UserManagementClient } from "../components/UserManagementClient";
+
+/** Admin-only screen for Editor accounts (the page wraps it in an AccessGate). */
+export async function UserManagementView() {
+  const session = await getSession();
+  const users = listUsers();
+
+  return (
+    <div className="space-y-6">
+      <div className="pb-4 border-b border-border">
+        <h2 className="text-xl font-bold tracking-tight text-foreground">
+          User Accounts (පරිශීලක ගිණුම්)
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Create or delete Editor accounts and choose what each Editor can do. Only the Admin
+          can see this page.
+        </p>
+      </div>
+
+      <UserManagementClient users={users} currentUserId={session?.user.id ?? ""} />
+    </div>
+  );
+}

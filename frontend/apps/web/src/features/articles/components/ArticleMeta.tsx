@@ -1,22 +1,25 @@
 import React from "react";
 import { ArticleAuthor } from "../types";
 import { Avatar } from "@/components/ui";
+import { TimeAgo } from "@/components/ui/TimeAgo";
 
 export interface ArticleMetaProps {
   author: ArticleAuthor;
   publishedAt: string;
   photographerCredit?: string | null;
-  readTimeMinutes?: number;
   /** Show the author avatar and name. Defaults to true. */
   showAuthor?: boolean;
   className?: string;
 }
 
+/**
+ * Byline row used by every news item: [author •] date • time since published
+ * (e.g. "14 Oct 2026 • 1 month ago").
+ */
 export const ArticleMeta: React.FC<ArticleMetaProps> = ({
   author,
   publishedAt,
   photographerCredit,
-  readTimeMinutes = 3,
   showAuthor = true,
   className = "",
 }) => {
@@ -42,7 +45,7 @@ export const ArticleMeta: React.FC<ArticleMetaProps> = ({
       )}
       <time dateTime={publishedAt}>{formattedDate}</time>
       <span>•</span>
-      <span>{readTimeMinutes} min read</span>
+      <TimeAgo dateTime={publishedAt} format="long" />
       {photographerCredit && (
         <>
           <span>•</span>

@@ -4,13 +4,28 @@ import React, { useState, Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ADMIN_ROUTES, PUBLIC_ROUTES } from "@/constants/routes";
+import { ROLES, ROLE_LABELS } from "@/constants/roles";
+import { EDITOR_PERMISSIONS, hasPermission, type EditorPermission } from "@/constants/permissions";
+import type { SessionUser } from "@/types/session";
 import { Avatar, IconButton } from "@/components/ui";
 
 export interface AdminLayoutProps {
   children: React.ReactNode;
+  /** The signed-in CMS account, or null when nobody is signed in. */
+  currentUser?: SessionUser | null;
 }
 
-const AdminLayoutInner: React.FC<AdminLayoutProps> = ({ children }) => {
+type NavItem = {
+  label: string;
+  href: string;
+  /** Who can see this item: "admin" = Admin only; a permission = Admin or Editors with it. */
+  require?: "admin" | EditorPermission;
+};
+
+const AdminLayoutInner: React.FC<AdminLayoutProps> = ({
+  children,
+  currentUser = null,
+}) => {
   const pathname = usePathname();
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
@@ -18,33 +33,45 @@ const AdminLayoutInner: React.FC<AdminLayoutProps> = ({ children }) => {
     return <>{children}</>;
   }
 
-  const navItems = [
+  const canSee = (item: NavItem) => {
+    if (!item.require) return true;
+    if (!currentUser) return false;
+    if (item.require === "admin") return currentUser.role === ROLES.ADMIN;
+    return hasPermission(currentUser, item.require);
+  };
+
+  const allNavItems: NavItem[] = [
     {
       label: "Dashboard",
       href: ADMIN_ROUTES.DASHBOARD,
-      icon: "📊",
-      sinhala: "දළ විශ්ලේෂණය",
     },
-    { label: "Articles", href: ADMIN_ROUTES.ARTICLES, icon: "📰", sinhala: "පුවත් ලිපි" },
+    { label: "Articles", href: ADMIN_ROUTES.ARTICLES },
     {
       label: "Media Library",
       href: ADMIN_ROUTES.MEDIA,
-      icon: "🖼️",
-      sinhala: "මාධ්‍ය එකතුව",
+      require: EDITOR_PERMISSIONS.MEDIA_UPLOAD,
     },
     {
       label: "Ticker Manager",
       href: ADMIN_ROUTES.TICKER,
-      icon: "⚡",
-      sinhala: "උණුසුම් පුවත්",
+      require: EDITOR_PERMISSIONS.TICKER_MANAGE,
     },
     {
       label: "Ad Manager",
       href: ADMIN_ROUTES.ADS,
-      icon: "📢",
-      sinhala: "දැන්වීම් කළමනාකරණය",
+      require: EDITOR_PERMISSIONS.ADS_MANAGE,
+    },
+    {
+      label: "Users",
+      href: ADMIN_ROUTES.USERS,
+      require: "admin",
+    },
+    {
+      label: "My Profile",
+      href: ADMIN_ROUTES.PROFILE,
     },
   ];
+  const navItems = allNavItems.filter(canSee);
 
   const currentNav = navItems.find(
     (item) =>
@@ -61,9 +88,16 @@ const AdminLayoutInner: React.FC<AdminLayoutProps> = ({ children }) => {
         >
           <span>සන්දේශය CMS</span>
         </Link>
-        <span className="text-[11px] px-2 py-0.5 rounded-sm bg-primary/10 text-primary font-bold uppercase tracking-wider">
-          Staff
-        </span>
+        {/* Who is signed in: Admin or Editor */}
+        {currentUser && (
+          <span
+            className="text-[11px] px-2 py-0.5 rounded-sm bg-primary/10 text-primary font-bold uppercase tracking-wider"
+            title={`Logged in as ${ROLE_LABELS[currentUser.role]}`}
+            data-testid="role-badge"
+          >
+            {currentUser.role === ROLES.ADMIN ? "Admin" : "Editor"}
+          </span>
+        )}
       </div>
 
       <nav
@@ -82,23 +116,13 @@ const AdminLayoutInner: React.FC<AdminLayoutProps> = ({ children }) => {
               href={item.href}
               onClick={() => setIsMobileSidebarOpen(false)}
               aria-current={isActive ? "page" : undefined}
-              className={`flex items-center justify-between px-3 py-2 text-sm font-medium rounded-md transition-colors ${
+              className={`flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors ${
                 isActive
                   ? "bg-primary text-primary-foreground font-semibold shadow-xs"
                   : "text-foreground hover:bg-secondary"
               }`}
             >
-              <div className="flex items-center gap-3">
-                <span aria-hidden="true">{item.icon}</span>
-                <span>{item.label}</span>
-              </div>
-              <span
-                className={`text-[11px] ${
-                  isActive ? "text-primary-foreground/80" : "text-muted-foreground"
-                }`}
-              >
-                {item.sinhala}
-              </span>
+              <span>{item.label}</span>
             </Link>
           );
         })}
@@ -113,11 +137,31 @@ const AdminLayoutInner: React.FC<AdminLayoutProps> = ({ children }) => {
           <span>↗</span> View Public Website
         </Link>
         <div className="pt-2 border-t border-border/60 flex items-center gap-2 text-xs text-muted-foreground">
-          <Avatar name="Admin" alt="Admin user" size="xs" status="online" />
+          <Avatar
+            name={currentUser?.name ?? "Guest"}
+            alt={currentUser?.name ?? "Not signed in"}
+            size="xs"
+            status={currentUser ? "online" : undefined}
+          />
           <span className="truncate">
-            Logged in as <strong className="text-foreground">Editor in Chief</strong>
+            {currentUser ? (
+              <>
+                Logged in as{" "}
+                <Link
+                  href={ADMIN_ROUTES.PROFILE}
+                  onClick={() => setIsMobileSidebarOpen(false)}
+                  className="font-bold text-foreground hover:underline"
+                >
+                  {currentUser.name}
+                </Link>
+                <span className="block text-[11px]">{ROLE_LABELS[currentUser.role]}</span>
+              </>
+            ) : (
+              "Not signed in"
+            )}
           </span>
         </div>
+
       </div>
     </>
   );

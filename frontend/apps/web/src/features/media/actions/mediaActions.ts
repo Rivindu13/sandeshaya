@@ -2,7 +2,8 @@
 
 import { z } from "zod";
 import { createSafeAction } from "@/lib/safe-action";
-import { requireAuth } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
+import { EDITOR_PERMISSIONS } from "@/constants/permissions";
 import { mediaClient } from "@/lib/media-client";
 
 const requestUploadUrlSchema = z.object({
@@ -14,8 +15,8 @@ const requestUploadUrlSchema = z.object({
 export const requestUploadUrl = createSafeAction(
   requestUploadUrlSchema,
   async ({ filename, mimeType }) => {
-    // 1. Verify editor/admin session
-    await requireAuth();
+    // 1. Verify the Admin, or an Editor allowed to upload photos
+    await requirePermission(EDITOR_PERMISSIONS.MEDIA_UPLOAD);
 
     // 2. Generate random, unpredictable object key server-side (security baseline)
     const ext = filename.split(".").pop() || "jpg";

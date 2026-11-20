@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
-import { CATEGORIES } from "@/constants/categories";
-import { PUBLIC_ROUTES, ADMIN_ROUTES } from "@/constants/routes";
+import { PUBLIC_ROUTES } from "@/constants/routes";
+import { SocialIcons } from "./SocialIcons";
 
 export const Footer: React.FC = () => {
   const currentYear = 2026;
@@ -9,11 +9,12 @@ export const Footer: React.FC = () => {
   return (
     <footer
       aria-label="අඩවි පාදකය (Site Footer)"
-      className="mt-auto border-t border-border bg-card"
+      // Exactly 6cm tall from tablet width up; on phones the columns stack, so it grows to fit.
+      className="mt-auto border-t border-border bg-black md:h-[6cm] md:overflow-hidden"
       data-theme="dark"
     >
-      <div className="mx-auto px-4 py-12 sm:px-6 md:px-[2cm]">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-4 lg:grid-cols-5">
+      <div className="mx-auto px-4 py-8 sm:px-6 md:h-full md:flex md:flex-col md:justify-center md:py-2 md:px-[2cm]">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
           {/* Brand info */}
           <div className="md:col-span-2 space-y-4">
             <Link
@@ -31,94 +32,33 @@ export const Footer: React.FC = () => {
               ශ්‍රී ලංකාවේ ප්‍රමුඛතම ඩිජිටල් මාධ්‍ය වේදිකාව. ජාතික හා ජාත්‍යන්තර
               ප්‍රවෘත්ති, කාලීන විශ්ලේෂණ සහ විමර්ශනාත්මක වාර්තාකරණය.
             </p>
-            <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-muted-foreground">
-              <span className="inline-flex items-center gap-1 rounded-sm bg-muted px-2 py-0.5 font-medium">
-                🛡️ Verified Journalism
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-sm bg-muted px-2 py-0.5 font-medium">
-                🔒 Watermarked Media
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-sm bg-muted px-2 py-0.5 font-medium">
-                ⚖️ Code of Ethics
-              </span>
-            </div>
           </div>
 
-          {/* Categories Column */}
-          <div className="lg:col-span-2">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-foreground mb-4">
-              ප්‍රවෘත්ති අංශ (News Categories)
-            </h4>
-            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
-              {CATEGORIES.map((cat) => (
-                <li key={cat.slug}>
-                  <Link
-                    href={PUBLIC_ROUTES.CATEGORY(cat.slug)}
-                    className="text-muted-foreground hover:text-foreground transition-colors inline-flex items-center gap-1.5"
-                  >
-                    <span
-                      className="h-1.5 w-1.5 rounded-full bg-primary/60"
-                      aria-hidden="true"
-                    />
-                    <span>{cat.nameSinhala}</span>
-                    <span className="text-xs text-muted-foreground/80 font-normal">
-                      ({cat.name})
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Corporate & Legal Column */}
-          <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-foreground mb-4">
-              ආයතනික (Corporate)
-            </h4>
+          {/* Site links (vertical) and social media icons (horizontal) */}
+          <div className="space-y-5">
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li>
                 <Link href="/about" className="hover:text-foreground transition-colors">
-                  අප ගැන (About Us)
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/editorial-policy"
-                  className="hover:text-foreground transition-colors"
-                >
-                  මාධ්‍ය ප්‍රතිපත්තිය (Editorial Policy)
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/privacy-policy"
-                  className="hover:text-foreground transition-colors"
-                >
-                  පෞද්ගලිකත්ව ප්‍රතිපත්තිය (Privacy)
+                  About Us
                 </Link>
               </li>
               <li>
                 <Link href="/contact" className="hover:text-foreground transition-colors">
-                  සම්බන්ධ වන්න (Contact)
+                  Contact Us
                 </Link>
               </li>
-              <li className="pt-2 border-t border-border">
-                <Link
-                  href={ADMIN_ROUTES.LOGIN}
-                  className="font-medium text-primary hover:text-primary/80 transition-colors inline-flex items-center gap-1"
-                >
-                  <span>කර්තෘ මණ්ඩලය</span>
-                  <span className="text-xs text-muted-foreground font-normal">
-                    (Staff CMS)
-                  </span>
+              <li>
+                <Link href="/advertise" className="hover:text-foreground transition-colors">
+                  Advertise with Us
                 </Link>
               </li>
             </ul>
+            <SocialIcons />
           </div>
         </div>
 
         {/* Bottom Bar */}
-        <div className="mt-10 border-t border-border pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-muted-foreground gap-4">
+        <div className="mt-6 pt-4 md:mt-3 md:pt-2 border-t border-border flex flex-col sm:flex-row items-center justify-between text-xs text-muted-foreground gap-4">
           <p>© {currentYear} Sandeshaya Digital News Platform. All rights reserved.</p>
           <p className="text-center sm:text-right">
             Designed and engineered for national digital journalism credibility & public

@@ -9,10 +9,15 @@ import { ArticleImageGraphic } from "./ArticleImageGraphic";
 export interface ArticleCardProps {
   article: ArticleListItem;
   variant?: "standard" | "compact" | "horizontal";
-  /** Show the author name in the byline row (standard variant only). Defaults to true. */
+  /** Show the author name in the byline row (standard and horizontal variants). Defaults to true. */
   showByline?: boolean;
-  /** Show the category/photo-credit labels over the image (standard variant only). Defaults to true. */
+  /** Show the category/photo-credit labels over the image (standard and horizontal variants). Defaults to true. */
   showImageLabels?: boolean;
+  /**
+   * Horizontal variant only: show the category tag above the headline and the
+   * category label over the picture. Defaults to true.
+   */
+  showCategory?: boolean;
 }
 
 export const ArticleCard: React.FC<ArticleCardProps> = ({
@@ -20,6 +25,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
   variant = "standard",
   showByline = true,
   showImageLabels = true,
+  showCategory = true,
 }) => {
   const articleUrl = PUBLIC_ROUTES.ARTICLE(article.slug);
 
@@ -67,17 +73,20 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
               imageUrl={article.coverImageUrl}
               aspectRatio="16:9"
               className="h-full"
+              showLabels={showCategory && showImageLabels}
             />
           </Link>
         </div>
         <div className="flex-1 flex flex-col justify-center">
-          <div className="mb-2">
-            <CategoryBadge
-              slug={article.category.slug}
-              name={article.category.name}
-              nameSinhala={article.category.nameSinhala}
-            />
-          </div>
+          {showCategory && (
+            <div className="mb-2">
+              <CategoryBadge
+                slug={article.category.slug}
+                name={article.category.name}
+                nameSinhala={article.category.nameSinhala}
+              />
+            </div>
+          )}
           <h3 className="text-base sm:text-lg font-bold leading-snug text-foreground transition-colors">
             <Link
               href={articleUrl}
@@ -92,6 +101,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
           <ArticleMeta
             author={article.author}
             publishedAt={article.publishedAt}
+            showAuthor={showByline}
             className="mt-3 pt-2 border-t border-border/60"
           />
         </div>

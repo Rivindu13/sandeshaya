@@ -2,7 +2,8 @@
 
 import { z } from "zod";
 import { createSafeAction } from "@/lib/safe-action";
-import { requireAuth } from "@/lib/auth";
+import { requireAuth, requirePermission } from "@/lib/auth";
+import { EDITOR_PERMISSIONS } from "@/constants/permissions";
 import { ROLES } from "@/constants/roles";
 
 const saveArticleSchema = z.object({
@@ -14,11 +15,21 @@ const saveArticleSchema = z.object({
   content: z.string().min(10),
   photographerName: z.string().optional(),
   photographerCredit: z.string().optional(),
+  // Photo shown after the article body; only the uploaded object's key is stored.
+  bodyPhoto: z
+    .object({
+      // Must be a key issued by requestUploadUrl: "uploads/<name>", no sub-paths.
+      objectKey: z.string().regex(/^uploads\/[^/\\]+$/, "Invalid photo reference"),
+      caption: z.string().max(300).default(""),
+      altText: z.string().trim().min(1, "Please describe the photo").max(300),
+    })
+    .nullable()
+    .optional(),
   isLeadStory: z.boolean().default(false),
 });
 
 export const saveArticleDraft = createSafeAction(saveArticleSchema, async (input) => {
-  const session = await requireAuth();
+  const session = await requirePermission(EDITOR_PERMISSIONS.ARTICLES_WRITE);
 
   return {
     id: input.id || "art-" + Date.now(),
@@ -38,6 +49,11 @@ export const transitionArticleState = createSafeAction(
   transitionArticleSchema,
   async ({ articleId, action }) => {
     const session = await requireAuth();
+
+    // Editors need the Admin's permission to submit drafts for review.
+    if (action === "submit") {
+      await requirePermission(EDITOR_PERMISSIONS.ARTICLES_SUBMIT);
+    }
 
     // Enforce role authorization per editorial integrity rules:
     // Only Admin can approve or publish

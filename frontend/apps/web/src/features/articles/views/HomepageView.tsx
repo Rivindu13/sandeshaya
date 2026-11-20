@@ -1,25 +1,43 @@
 import React from "react";
-import { getLeadArticle, getRecentArticles } from "../queries/articleQueries";
+import {
+  getArticlesByCategory,
+  getLeadArticle,
+  getRecentArticles,
+} from "../queries/articleQueries";
 import { ArticleHero } from "../components/ArticleHero";
 import { ArticleCard } from "../components/ArticleCard";
-import { NewsletterCard } from "../components/NewsletterCard";
 import { BreakingNewsTicker } from "../../ticker/components/BreakingNewsTicker";
 import { getActiveTickerItems } from "../../ticker/queries/tickerQueries";
 import { AdBanner } from "../../ads/components/AdBanner";
 import { getAdForPlacement } from "../../ads/queries/adQueries";
 import { SectionHeader } from "@/design-system/primitives/SectionHeader";
 import { EditorialLayoutGrid } from "@/design-system/primitives/Grid";
+import { CATEGORIES } from "@/constants/categories";
+import { PUBLIC_ROUTES } from "@/constants/routes";
+
+/** Number of stories shown under each topic on the homepage. */
+const STORIES_PER_TOPIC = 2;
 
 export const HomepageView: React.FC = async () => {
-  const [leadArticle, recentArticles, tickers, headerAd] = await Promise.all([
-    getLeadArticle(),
-    getRecentArticles(8),
-    getActiveTickerItems(),
-    getAdForPlacement("header"),
-  ]);
+  const [leadArticle, recentArticles, tickers, headerAd, articlesByTopic] =
+    await Promise.all([
+      getLeadArticle(),
+      getRecentArticles(6), // lead + 5 latest news
+      getActiveTickerItems(),
+      getAdForPlacement("header"),
+      Promise.all(CATEGORIES.map((category) => getArticlesByCategory(category.slug))),
+    ]);
 
   const secondaryArticles = recentArticles.slice(1, 6);
-  const feedArticles = recentArticles.slice(6);
+
+  // Stories already shown higher up the page aren't repeated in the topic sections.
+  const shownIds = new Set([leadArticle.id, ...secondaryArticles.map((a) => a.id)]);
+  const topicSections = CATEGORIES.map((category, i) => ({
+    category,
+    articles: articlesByTopic[i]
+      .filter((article) => !shownIds.has(article.id))
+      .slice(0, STORIES_PER_TOPIC),
+  })).filter((topic) => topic.articles.length > 0);
 
   const latestNews = (
     <section aria-labelledby="latest-news-heading">
@@ -42,32 +60,42 @@ export const HomepageView: React.FC = async () => {
     </section>
   );
 
+  // One section per topic (Politics, Economy, ... Features), each with two stories.
   const mainContent = (
     <div className="space-y-10">
-      {/* In-depth Features & Extended Feed */}
-      {feedArticles.length > 0 && (
+      {topicSections.map(({ category, articles }) => (
         <section
-          aria-labelledby="more-news-heading"
+          key={category.slug}
+          aria-label={`${category.nameSinhala} (${category.name})`}
           className="pt-2 border-t border-border"
+          data-testid={`topic-${category.slug}`}
         >
           <SectionHeader
-            title="විශේෂ වාර්තාකරණය"
-            subtitle="විමර්ශනාත්මක ලිපි, කාලීන සම්මුඛ සාකච්ඡා සහ ගැඹුරු විග්‍රහයන්"
+            title={category.nameSinhala}
+            actionText="තවත් පුවත්"
+            actionHref={PUBLIC_ROUTES.CATEGORY(category.slug)}
           />
           <div className="space-y-3">
-            {feedArticles.map((article) => (
-              <ArticleCard key={article.id} article={article} variant="horizontal" />
+            {articles.map((article) => (
+              <ArticleCard
+                key={article.id}
+                article={article}
+                variant="horizontal"
+                showCategory={false}
+                showByline={false}
+              />
             ))}
           </div>
         </section>
-      )}
+      ))}
     </div>
   );
 
+  // Right-hand column: 300×250 rectangle, then a 300×600 half-page ad below it.
   const sidebarContent = (
     <>
       <AdBanner ad={null} slot="sidebar" />
-      <NewsletterCard />
+      <AdBanner ad={null} slot="sidebar-tall" />
     </>
   );
 
@@ -91,7 +119,7 @@ export const HomepageView: React.FC = async () => {
       {/* 4. Latest News (full width, 5 items) */}
       {latestNews}
 
-      {/* 5. 12-Column Grid: Special Reports (8 cols) / Ad + Newsletter Sidebar (4 cols) */}
+      {/* 5. 12-Column Grid: Topic sections (8 cols) / Ad Sidebar (4 cols: 300×250 + 300×600) */}
       <section
         aria-label="Main newspaper narrative and trending sidebar"
         className="pt-2"

@@ -5,8 +5,9 @@ import { Input, Textarea, Button, Select, Notification } from "@/components/ui";
 import { CATEGORIES } from "@/constants/categories";
 import { BylineFields } from "./BylineFields";
 import { ArticleEditor } from "./ArticleEditor";
+import { ArticlePhotoField } from "./ArticlePhotoField";
 import { saveArticleDraft } from "../actions/cmsActions";
-import { ArticleDraft } from "../types";
+import { ArticleBodyPhoto, ArticleDraft } from "../types";
 
 export interface ArticleFormProps {
   initialData?: Partial<ArticleDraft>;
@@ -26,6 +27,10 @@ export const ArticleForm: React.FC<ArticleFormProps> = ({ initialData }) => {
   const [photographerCredit, setPhotographerCredit] = useState(
     initialData?.photographerCredit || ""
   );
+  const [bodyPhoto, setBodyPhoto] = useState<ArticleBodyPhoto | null>(
+    initialData?.bodyPhoto ?? null
+  );
+  const [isPhotoUploading, setIsPhotoUploading] = useState(false);
   const [isLeadStory, setIsLeadStory] = useState(initialData?.isLeadStory || false);
   const [isSaving, setIsSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{
@@ -61,6 +66,7 @@ export const ArticleForm: React.FC<ArticleFormProps> = ({ initialData }) => {
       content,
       photographerName,
       photographerCredit,
+      bodyPhoto,
       isLeadStory,
     });
 
@@ -117,6 +123,12 @@ export const ArticleForm: React.FC<ArticleFormProps> = ({ initialData }) => {
 
           <ArticleEditor initialContent={content} onChange={setContent} />
 
+          <ArticlePhotoField
+            value={bodyPhoto}
+            onChange={setBodyPhoto}
+            onUploadingChange={setIsPhotoUploading}
+          />
+
           <BylineFields
             photographerName={photographerName}
             photographerCredit={photographerCredit}
@@ -155,9 +167,14 @@ export const ArticleForm: React.FC<ArticleFormProps> = ({ initialData }) => {
             </label>
 
             <div className="pt-4 border-t border-border flex flex-col gap-2">
-              <Button type="submit" isLoading={isSaving}>
+              <Button type="submit" isLoading={isSaving} disabled={isPhotoUploading}>
                 Save Draft
               </Button>
+              {isPhotoUploading && (
+                <p className="text-xs text-muted-foreground">
+                  Waiting for the photo to finish uploading…
+                </p>
+              )}
             </div>
           </div>
         </div>

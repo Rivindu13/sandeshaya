@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Ad, AdPlacementSlot } from "../../ads/types";
 import { Input, Button, Dialog, Notification, Badge } from "@/components/ui";
+import { BannerUploadField } from "./BannerUploadField";
 
 interface PlacementSlotConfig {
   slot: AdPlacementSlot;
@@ -41,13 +42,37 @@ const INITIAL_PLACEMENTS: PlacementSlotConfig[] = [
   {
     slot: "sidebar",
     name: "Right Rail Premium Rectangle",
-    recommendedSize: "300x250 / 300x600",
+    recommendedSize: "300x250",
     description: "Sticky placement beside trending stories and weather widget.",
     currentCampaign: null,
     stats: {
       impressions: 22100,
       clicks: 430,
       ctr: "1.95%",
+    },
+  },
+  {
+    slot: "sidebar-tall",
+    name: "Right Rail Half Page",
+    recommendedSize: "300x600",
+    description: "Tall placement in the homepage right-hand column, below the rectangle ad.",
+    currentCampaign: null,
+    stats: {
+      impressions: 0,
+      clicks: 0,
+      ctr: "0.00%",
+    },
+  },
+  {
+    slot: "category-leaderboard",
+    name: "Category Page Leaderboard",
+    recommendedSize: "728x90",
+    description: "Banner at the top of every category page, above the category title.",
+    currentCampaign: null,
+    stats: {
+      impressions: 0,
+      clicks: 0,
+      ctr: "0.00%",
     },
   },
   {
@@ -91,6 +116,8 @@ export const AdManagerClient: React.FC = () => {
   const [title, setTitle] = useState("");
   const [destinationUrl, setDestinationUrl] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [imageObjectKey, setImageObjectKey] = useState<string | null>(null);
+  const [isBannerUploading, setIsBannerUploading] = useState(false);
   const [isActive, setIsActive] = useState(true);
   const [notification, setNotification] = useState<{
     type: "success" | "error";
@@ -103,18 +130,21 @@ export const AdManagerClient: React.FC = () => {
       setTitle(placement.currentCampaign.title);
       setDestinationUrl(placement.currentCampaign.destinationUrl);
       setImageUrl(placement.currentCampaign.imageUrl);
+      setImageObjectKey(placement.currentCampaign.imageObjectKey ?? null);
       setIsActive(placement.currentCampaign.isActive);
     } else {
       setTitle("");
       setDestinationUrl("https://");
       setImageUrl("");
+      setImageObjectKey(null);
       setIsActive(true);
     }
+    setIsBannerUploading(false);
   };
 
   const handleSaveCampaign = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingSlot || !title.trim() || !destinationUrl.trim()) return;
+    if (!editingSlot || !title.trim() || !destinationUrl.trim() || isBannerUploading) return;
 
     const updatedCampaign: Ad = {
       id: editingSlot.currentCampaign?.id || "ad-" + Date.now(),
@@ -123,6 +153,7 @@ export const AdManagerClient: React.FC = () => {
       imageUrl:
         imageUrl.trim() ||
         "https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&w=800&q=80",
+      imageObjectKey,
       destinationUrl: destinationUrl.trim(),
       isActive,
     };
@@ -393,12 +424,27 @@ export const AdManagerClient: React.FC = () => {
               required
             />
 
+            {/* Banner: drag & drop / choose from a folder, or paste a URL */}
+            <BannerUploadField
+              imageUrl={imageUrl}
+              recommendedSize={editingSlot.recommendedSize}
+              onUploadingChange={setIsBannerUploading}
+              onChange={(url, key) => {
+                setImageUrl(url);
+                setImageObjectKey(key);
+              }}
+            />
+
             <Input
-              label="Banner Image URL / CDN Asset"
+              label="Or paste a banner image URL"
               type="url"
               placeholder="https://images.unsplash.com/... or /cdn/media/..."
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
+              // An uploaded banner has a local preview URL; keep that out of this box.
+              value={imageUrl.startsWith("blob:") ? "" : imageUrl}
+              onChange={(e) => {
+                setImageUrl(e.target.value);
+                setImageObjectKey(null);
+              }}
             />
 
             <label className="flex items-center gap-2 cursor-pointer pt-1">
@@ -422,7 +468,7 @@ export const AdManagerClient: React.FC = () => {
               >
                 Cancel
               </Button>
-              <Button type="submit" size="sm">
+              <Button type="submit" size="sm" disabled={isBannerUploading}>
                 Save & Apply Placement
               </Button>
             </div>

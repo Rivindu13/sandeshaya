@@ -1,10 +1,21 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useSyncExternalStore } from "react";
 
 type Theme = "dark" | "light";
 
 const STORAGE_KEY = "sandeshaya-theme";
+
+// The current theme lives on <html data-theme>; watch that attribute so every
+// toggle on the page stays in sync with it.
+function subscribe(onChange: () => void): () => void {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  return () => observer.disconnect();
+}
+const getSnapshot = (): Theme =>
+  document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+const getServerSnapshot = (): Theme => "dark";
 
 /**
  * Switches the site between dark (default) and light mode.
@@ -12,12 +23,7 @@ const STORAGE_KEY = "sandeshaya-theme";
  * inline script in the root layout.
  */
 export const ThemeToggle: React.FC = () => {
-  const [theme, setTheme] = useState<Theme>("dark");
-
-  useEffect(() => {
-    const current = document.documentElement.getAttribute("data-theme");
-    if (current === "light" || current === "dark") setTheme(current);
-  }, []);
+  const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   const toggle = () => {
     const next: Theme = theme === "dark" ? "light" : "dark";
@@ -27,7 +33,6 @@ export const ThemeToggle: React.FC = () => {
     } catch {
       // Storage unavailable (private mode etc.): theme still applies for this visit.
     }
-    setTheme(next);
   };
 
   const isDark = theme === "dark";

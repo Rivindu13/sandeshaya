@@ -12,9 +12,8 @@ import { TopicTags } from "../components/TopicTags";
 import { RelatedArticles } from "../components/RelatedArticles";
 import { MostReadSidebar } from "../components/MostReadSidebar";
 import { LikeButton } from "../../engagement/components/LikeButton";
+import { ViewCounter } from "../../engagement/components/ViewCounter";
 import { SocialShareBar } from "../../engagement/components/SocialShareBar";
-import { CommentForm } from "../../engagement/components/CommentForm";
-import { CommentList } from "../../engagement/components/CommentList";
 import { EditorialLayoutGrid } from "@/design-system/primitives/Grid";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { ArticleImageGraphic } from "../components/ArticleImageGraphic";
@@ -90,14 +89,11 @@ export const ArticleView: React.FC<ArticleViewProps> = async ({ slug }) => {
 
       {/* Social Engagement Island */}
       <div className="flex flex-wrap items-center justify-between gap-4 py-4 my-6 border-y border-border">
-        <LikeButton articleSlug={article.slug} initialLikeCount={article.likeCount} />
+        <div className="flex flex-wrap items-center gap-3">
+          <LikeButton articleSlug={article.slug} initialLikeCount={article.likeCount} />
+          <ViewCounter articleSlug={article.slug} initialViewCount={article.viewCount} />
+        </div>
         <SocialShareBar title={article.title} />
-      </div>
-
-      {/* Comments Section */}
-      <div className="space-y-6 pt-4">
-        <CommentForm articleSlug={article.slug} />
-        <CommentList comments={[]} />
       </div>
 
       {/* Related articles */}
