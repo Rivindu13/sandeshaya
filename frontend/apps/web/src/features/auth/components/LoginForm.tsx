@@ -1,38 +1,69 @@
 "use client";
 
-import React, { useState } from "react";
-import { useRouter } from "next/navigation";
+import React, { useState, useTransition } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Input, Button } from "@/components/ui";
 import { ADMIN_ROUTES } from "@/constants/routes";
+import { startLogin, verifyLoginCode } from "../actions/authActions";
+import type { ActionResult } from "@/lib/safe-action";
+
+/** First field error, else the general error, else a fallback. */
+function errorText(res: ActionResult<unknown>, fallback: string): string {
+  const fieldError = res.fieldErrors && Object.values(res.fieldErrors).flat()[0];
+  return fieldError || res.error || fallback;
+}
+
+/** Only allow redirects back into the CMS (never to another site). */
+function safeNext(next: string | null): string {
+  return next && next.startsWith("/admin") && !next.startsWith("//") ? next : ADMIN_ROUTES.DASHBOARD;
+}
 
 export const LoginForm: React.FC = () => {
   const router = useRouter();
-  const [identifier, setIdentifier] = useState("");
-  const [otp, setOtp] = useState("");
-  const [step, setStep] = useState<"identifier" | "otp">("identifier");
-  const [isLoading, setIsLoading] = useState(false);
+  const searchParams = useSearchParams();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
+  const [challenge, setChallenge] = useState<{ id: string; sentTo: string } | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
 
-  const handleRequestOtp = (e: React.FormEvent) => {
+  const notice =
+    searchParams.get("reason") === "expired"
+      ? "Your session has ended. Please sign in again."
+      : searchParams.get("reset") === "1"
+        ? "Your password has been set. Please sign in."
+        : null;
+
+  const handlePassword = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
     setErrorMessage(null);
-
-    setTimeout(() => {
-      setIsLoading(false);
-      setStep("otp");
-    }, 600);
+    startTransition(async () => {
+      const res = await startLogin({ email, password });
+      if (res.success && res.data) {
+        setChallenge({ id: res.data.challengeId, sentTo: res.data.sentTo });
+        setPassword("");
+        setCode("");
+      } else {
+        setErrorMessage(errorText(res, "Could not sign in."));
+      }
+    });
   };
 
-  const handleVerifyOtp = (e: React.FormEvent) => {
+  const handleCode = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
+    if (!challenge) return;
     setErrorMessage(null);
-
-    setTimeout(() => {
-      setIsLoading(false);
-      router.push(ADMIN_ROUTES.DASHBOARD);
-    }, 600);
+    startTransition(async () => {
+      const res = await verifyLoginCode({ challengeId: challenge.id, code });
+      if (res.success) {
+        router.replace(safeNext(searchParams.get("next")));
+        router.refresh();
+      } else {
+        setErrorMessage(errorText(res, "Could not verify the code."));
+      }
+    });
   };
 
   return (
@@ -44,48 +75,87 @@ export const LoginForm: React.FC = () => {
         </p>
       </div>
 
+      {notice && !errorMessage && !challenge && (
+        <div className="mb-4 p-3 rounded-md bg-secondary text-foreground text-xs font-semibold">
+          {notice}
+        </div>
+      )}
+
       {errorMessage && (
-        <div className="mb-4 p-3 rounded-md bg-rose-50 text-rose-800 dark:bg-rose-950 dark:text-rose-300 text-xs font-semibold">
+        <div
+          role="alert"
+          className="mb-4 p-3 rounded-md bg-rose-50 text-rose-800 dark:bg-rose-950 dark:text-rose-300 text-xs font-semibold"
+        >
           {errorMessage}
         </div>
       )}
 
-      {step === "identifier" ? (
-        <form onSubmit={handleRequestOtp} className="space-y-4">
+      {!challenge ? (
+        <form onSubmit={handlePassword} className="space-y-4">
           <Input
-            label="Staff Email or Phone"
+            id="login-email"
+            label="Staff Email"
             type="email"
+            autoComplete="username"
             placeholder="admin@sandeshaya.lk"
-            value={identifier}
-            onChange={(e) => setIdentifier(e.target.value)}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             required
           />
-          <Button type="submit" isLoading={isLoading} className="w-full">
-            Send Login Code
+          <Input
+            id="login-password"
+            label="Password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+          <Button type="submit" isLoading={isPending} className="w-full">
+            Continue
           </Button>
-          <p className="text-xs text-center text-muted-foreground">
-            Access restricted to verified editorial staff accounts.
-          </p>
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-muted-foreground">Verified editorial staff only.</span>
+            <Link
+              href={ADMIN_ROUTES.FORGOT_PASSWORD}
+              className="font-semibold text-primary hover:underline"
+            >
+              Forgot password?
+            </Link>
+          </div>
         </form>
       ) : (
-        <form onSubmit={handleVerifyOtp} className="space-y-4">
+        <form onSubmit={handleCode} className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            We sent a 6-digit sign-in code to{" "}
+            <span className="font-semibold text-foreground">{challenge.sentTo}</span>.
+          </p>
           <Input
-            label="Verification Code (OTP)"
+            id="login-code"
+            label="Verification Code"
             type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="\d{6}"
+            maxLength={6}
             placeholder="6-digit code"
-            value={otp}
-            onChange={(e) => setOtp(e.target.value)}
+            value={code}
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+            autoFocus
             required
           />
-          <Button type="submit" isLoading={isLoading} className="w-full">
+          <Button type="submit" isLoading={isPending} className="w-full">
             Verify & Enter Dashboard
           </Button>
           <button
             type="button"
-            onClick={() => setStep("identifier")}
+            onClick={() => {
+              setChallenge(null);
+              setErrorMessage(null);
+            }}
             className="w-full text-xs text-muted-foreground hover:text-foreground text-center"
           >
-            ← Back to email input
+            ← Start again
           </button>
         </form>
       )}

@@ -6,14 +6,19 @@ export interface ArticleStatusBadgeProps {
   status: ArticleStatus;
 }
 
-export const ArticleStatusBadge: React.FC<ArticleStatusBadgeProps> = ({ status }) => {
-  const config = {
-    draft: { label: "Draft", variant: "default" as const },
-    pending: { label: "Pending Review", variant: "warning" as const },
-    approved: { label: "Approved", variant: "success" as const },
-    published: { label: "Published", variant: "brand" as const },
-    rejected: { label: "Rejected", variant: "danger" as const },
-  }[status];
+const CONFIG: Record<
+  ArticleStatus,
+  { label: string; variant: "default" | "warning" | "success" | "brand" | "danger" | "outline" }
+> = {
+  draft: { label: "Draft", variant: "default" },
+  pending: { label: "Pending Review", variant: "warning" },
+  approved: { label: "Approved", variant: "success" },
+  published: { label: "Published", variant: "brand" },
+  rejected: { label: "Rejected", variant: "danger" },
+  archived: { label: "Archived", variant: "outline" },
+};
 
+export const ArticleStatusBadge: React.FC<ArticleStatusBadgeProps> = ({ status }) => {
+  const config = CONFIG[status] ?? CONFIG.draft;
   return <Badge variant={config.variant}>{config.label}</Badge>;
 };

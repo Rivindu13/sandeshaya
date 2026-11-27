@@ -2,7 +2,7 @@
 
 import React, { useId, useRef, useState } from "react";
 import { Button } from "@/components/ui";
-import { requestUploadUrl } from "@/features/media/actions/mediaActions";
+import { uploadImage } from "@/features/media/upload";
 
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 type AcceptedType = (typeof ACCEPTED_TYPES)[number];
@@ -104,11 +104,7 @@ export const BannerUploadField: React.FC<BannerUploadFieldProps> = ({
     }
 
     setUploading(true);
-    const res = await requestUploadUrl({
-      filename: file.name,
-      mimeType: file.type as AcceptedType,
-      byteSize: file.size,
-    });
+    const res = await uploadImage(file);
     setUploading(false);
 
     if (!res.success || !res.data) {
@@ -118,11 +114,10 @@ export const BannerUploadField: React.FC<BannerUploadFieldProps> = ({
       return;
     }
 
-    // In production the browser PUTs the file to the signed URL, as in
-    // MediaUploader: await fetch(res.data.uploadUrl, { method: "PUT", body: file,
-    // headers: { "Content-Type": file.type } })
+    // Use the processed copy from the site; the local preview is no longer needed.
+    URL.revokeObjectURL(previewUrl);
     setFileName(file.name);
-    onChange(previewUrl, res.data.objectKey);
+    onChange(res.data.url, res.data.objectKey);
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {

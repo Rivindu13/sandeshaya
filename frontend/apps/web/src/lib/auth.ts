@@ -1,73 +1,93 @@
-import { cookies } from "next/headers";
-import { connection } from "next/server";
-import { AuthSession } from "@/types/session";
+import { cache } from "react";
+import { cookies, headers } from "next/headers";
+import { AuthSession, SessionUser } from "@/types/session";
 import { ROLES } from "@/constants/roles";
 import { hasPermission, type EditorPermission } from "@/constants/permissions";
-import { getUserById } from "@/features/users/server/userStore";
-
-/** Dev-only cookie that picks which CMS account you are working as. */
-export const DEV_USER_COOKIE = "sandeshaya-dev-user";
-const DEFAULT_DEV_USER_ID = "pilot-admin-01";
+import { ApiError, apiFetch } from "@/lib/api-client";
 
 /**
- * Server-only helper to inspect current session.
- * Integrates with Auth.js session handling.
+ * Staff sign-in sessions.
  *
- * During the pilot there is no real sign-in yet. In development you are
- * signed in as the Admin (the DEV_USER_COOKIE can pick another account; the
- * tests use it to act as an Editor). The account's
- * role and permissions are always read fresh from the user store, so changes
- * the Admin makes apply immediately, and deleted accounts lose access.
+ * After a successful login (password + emailed code) the backend issues a
+ * random session token. It lives only in an HttpOnly cookie, so page scripts
+ * can't read it, and every check here asks the backend, so role and
+ * permission changes, deleted accounts and logouts apply immediately.
  */
-export async function getSession(): Promise<AuthSession | null> {
-  if (process.env.NODE_ENV === "development") {
-    let userId = DEFAULT_DEV_USER_ID;
-    try {
-      // The session is per request: tell Next.js not to prerender it (this
-      // also allows the Date.now() below during rendering).
-      await connection();
-    } catch {
-      // Outside a request (e.g. tests) there is nothing to opt out of.
-    }
-    try {
-      userId = (await cookies()).get(DEV_USER_COOKIE)?.value || DEFAULT_DEV_USER_ID;
-    } catch {
-      // Called outside a request (e.g. tests): use the default account.
-    }
 
-    // A deleted account falls back to the Admin so the dev CMS stays usable.
-    const user = getUserById(userId) ?? getUserById(DEFAULT_DEV_USER_ID);
-    if (!user) return null;
+export const SESSION_COOKIE = "sandeshaya_session";
 
-    return {
-      user: {
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        role: user.role,
-        permissions: user.permissions,
-      },
-      expires: new Date(Date.now() + 86400000).toISOString(),
-    };
-  }
-
-  return null;
+/** What GET /api/v1/auth/me returns. */
+interface MeResponse extends SessionUser {
+  createdAt: string;
+  hasPassword: boolean;
 }
 
-export async function requireAuth(requiredRole?: string): Promise<AuthSession> {
+export async function getSessionToken(): Promise<string | null> {
+  try {
+    return (await cookies()).get(SESSION_COOKIE)?.value || null;
+  } catch {
+    return null; // Outside a request.
+  }
+}
+
+/**
+ * The signed-in staff account, or null. Cached per request, so the layout,
+ * page guards and actions in one request share a single backend call.
+ */
+export const getSession = cache(async (): Promise<AuthSession | null> => {
+  const token = await getSessionToken();
+  if (!token) return null;
+
+  try {
+    const me = await apiFetch<MeResponse>("/api/v1/auth/me", { token });
+    return {
+      user: {
+        id: me.id,
+        email: me.email,
+        name: me.name,
+        role: me.role,
+        permissions: me.permissions,
+        phone: me.phone,
+      },
+      token,
+    };
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) return null;
+    throw error;
+  }
+});
+
+/** Store the session token after login (HttpOnly; Secure outside development). */
+export async function setSessionCookie(token: string, expiresAt: string): Promise<void> {
+  (await cookies()).set(SESSION_COOKIE, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    expires: new Date(expiresAt),
+  });
+}
+
+export async function clearSessionCookie(): Promise<void> {
+  (await cookies()).delete(SESSION_COOKIE);
+}
+
+/** The reader's IP, passed to the backend so login rate limits are per person. */
+export async function clientIpHeader(): Promise<Record<string, string>> {
+  try {
+    const h = await headers();
+    const ip = h.get("x-forwarded-for")?.split(",")[0].trim() || h.get("x-real-ip");
+    return ip ? { "X-Forwarded-For": ip } : {};
+  } catch {
+    return {};
+  }
+}
+
+export async function requireAuth(): Promise<AuthSession> {
   const session = await getSession();
   if (!session) {
-    throw new Error("Unauthorized: Authentication required");
+    throw new Error("Your session has ended. Please sign in again.");
   }
-
-  if (
-    requiredRole &&
-    session.user.role !== requiredRole &&
-    session.user.role !== ROLES.ADMIN
-  ) {
-    throw new Error("Forbidden: Insufficient privileges");
-  }
-
   return session;
 }
 

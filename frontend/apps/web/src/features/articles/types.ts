@@ -19,7 +19,9 @@ export interface ArticleListItem {
   category: ArticleCategory;
   author: ArticleAuthor;
   photographerCredit?: string | null;
+  /** Processed cover photo, e.g. /media/<id>/article.webp. */
   coverImageUrl?: string | null;
+  coverImageAlt?: string | null;
   publishedAt: string;
   viewCount: number;
   likeCount: number;
@@ -28,4 +30,12 @@ export interface ArticleListItem {
 export interface ArticleDetail extends ArticleListItem {
   content: string | Record<string, unknown>;
   topicTags?: string[];
+  /** Photo shown after the body. */
+  bodyPhoto?: {
+    url: string;
+    /** Watermarked copy readers may download. */
+    downloadUrl: string;
+    caption: string | null;
+    altText: string;
+  } | null;
 }

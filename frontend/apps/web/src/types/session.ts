@@ -13,5 +13,6 @@ export interface SessionUser {
 
 export interface AuthSession {
   user: SessionUser;
-  expires: string;
+  /** Backend session token. Server-only: never pass it to client components. */
+  token: string;
 }

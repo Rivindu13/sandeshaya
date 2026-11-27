@@ -41,7 +41,10 @@ export const CommentList: React.FC<CommentListProps> = ({ comments }) => {
                   }).format(new Date(comment.createdAt))}
                 </span>
               </div>
-              <p className="text-muted-foreground leading-relaxed">{comment.content}</p>
+              {/* Shown as plain text (never HTML), keeping the writer's line breaks. */}
+              <p className="text-muted-foreground leading-relaxed whitespace-pre-line break-words">
+                {comment.content}
+              </p>
             </div>
           ))}
         </div>

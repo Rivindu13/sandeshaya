@@ -9,4 +9,7 @@ export interface CmsUser {
   /** Only used for Editors; the Admin implicitly has every permission. */
   permissions: EditorPermission[];
   createdAt: string;
+  phone?: string | null;
+  /** False until the person sets a password from their invite email. */
+  hasPassword?: boolean;
 }

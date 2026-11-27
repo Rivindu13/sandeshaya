@@ -15,7 +15,7 @@ export const WeatherCard: React.FC<WeatherCardProps> = ({ weather, topLine }) =>
     <div className="h-12 flex items-center justify-between">
       <div className="flex items-center gap-2.5">
         <span className="text-xl shrink-0" aria-hidden="true">
-          🌤️
+          {weather.icon ?? "🌤️"}
         </span>
         <div className="leading-tight">
           <div className="font-bold text-foreground truncate max-w-[120px] sm:max-w-none">
@@ -43,6 +43,12 @@ export const WeatherCard: React.FC<WeatherCardProps> = ({ weather, topLine }) =>
   return (
     <div
       aria-label="කාලගුණ තොරතුරු (Weather conditions)"
+      title={
+        weather.stale
+          ? "Weather service is temporarily unavailable; showing the last reading."
+          : `${weather.condition}, updated ${new Date(weather.updatedAt).toLocaleTimeString("en-GB", { timeZone: "Asia/Colombo", hour: "2-digit", minute: "2-digit" })}`
+      }
+      data-testid="weather-card"
       className="rounded-lg border border-border bg-card px-3 sm:px-4 shadow-xs text-xs"
     >
       {topLine && (

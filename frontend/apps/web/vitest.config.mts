@@ -17,8 +17,6 @@ export default defineConfig({
     alias: {
       "@": path.resolve(__dirname, "./src"),
       "@sandeshaya/config": path.resolve(__dirname, "../../packages/config/src"),
-      "@sandeshaya/db": path.resolve(__dirname, "../../packages/db/src"),
-      "@sandeshaya/media": path.resolve(__dirname, "../../packages/media/src"),
     },
   },
 });

@@ -8,6 +8,7 @@ import { ROLES, ROLE_LABELS } from "@/constants/roles";
 import { EDITOR_PERMISSIONS, hasPermission, type EditorPermission } from "@/constants/permissions";
 import type { SessionUser } from "@/types/session";
 import { Avatar, IconButton } from "@/components/ui";
+import { logout } from "@/features/auth/actions/authActions";
 
 export interface AdminLayoutProps {
   children: React.ReactNode;
@@ -28,10 +29,6 @@ const AdminLayoutInner: React.FC<AdminLayoutProps> = ({
 }) => {
   const pathname = usePathname();
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
-
-  if (pathname === ADMIN_ROUTES.LOGIN) {
-    return <>{children}</>;
-  }
 
   const canSee = (item: NavItem) => {
     if (!item.require) return true;
@@ -57,6 +54,11 @@ const AdminLayoutInner: React.FC<AdminLayoutProps> = ({
       require: EDITOR_PERMISSIONS.TICKER_MANAGE,
     },
     {
+      label: "Comments",
+      href: ADMIN_ROUTES.COMMENTS,
+      require: EDITOR_PERMISSIONS.COMMENTS_MODERATE,
+    },
+    {
       label: "Ad Manager",
       href: ADMIN_ROUTES.ADS,
       require: EDITOR_PERMISSIONS.ADS_MANAGE,
@@ -64,6 +66,11 @@ const AdminLayoutInner: React.FC<AdminLayoutProps> = ({
     {
       label: "Users",
       href: ADMIN_ROUTES.USERS,
+      require: "admin",
+    },
+    {
+      label: "Activity Log",
+      href: ADMIN_ROUTES.ACTIVITY,
       require: "admin",
     },
     {
@@ -162,6 +169,17 @@ const AdminLayoutInner: React.FC<AdminLayoutProps> = ({
           </span>
         </div>
 
+        {currentUser && (
+          <form action={logout}>
+            <button
+              type="submit"
+              className="w-full rounded-md border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors cursor-pointer"
+            >
+              Sign out (ඉවත් වන්න)
+            </button>
+          </form>
+        )}
+
       </div>
     </>
   );
@@ -253,12 +271,15 @@ const AdminLayoutInner: React.FC<AdminLayoutProps> = ({
           </div>
 
           <div className="flex items-center gap-4">
-            <Link
-              href="/admin/login"
-              className="text-xs font-medium text-muted-foreground hover:text-destructive transition-colors"
-            >
-              Sign out
-            </Link>
+            {/* Ends the session on the server, not just a link to the login page. */}
+            <form action={logout}>
+              <button
+                type="submit"
+                className="text-xs font-medium text-muted-foreground hover:text-destructive transition-colors cursor-pointer"
+              >
+                Sign out
+              </button>
+            </form>
           </div>
         </header>
 

@@ -8,6 +8,7 @@ import type { SessionUser } from "@/types/session";
 vi.mock("next/navigation", () => ({
   usePathname: vi.fn(),
 }));
+vi.mock("@/features/auth/actions/authActions", () => ({ logout: vi.fn() }));
 
 const adminUser: SessionUser = {
   id: "pilot-admin-01",
@@ -92,16 +93,15 @@ describe("AdminLayout", () => {
     expect(mobileDialog).toBeInTheDocument();
   });
 
-  it("renders only children without sidebar when on /admin/login", () => {
-    vi.mocked(usePathname).mockReturnValue("/admin/login");
+  // The login pages live in their own (staff-auth) layout, so AdminLayout is
+  // only ever shown to a signed-in account.
+  it("offers a sign-out button to the signed-in account", () => {
     render(
-      <AdminLayout>
-        <div data-testid="login-content">Login Form</div>
+      <AdminLayout currentUser={editorUser}>
+        <div>Dashboard Content</div>
       </AdminLayout>
     );
 
-    expect(screen.getByTestId("login-content")).toBeInTheDocument();
-    expect(screen.queryByText("සන්දේශය CMS")).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /Dashboard/ })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /Sign out/ }).length).toBeGreaterThan(0);
   });
 });

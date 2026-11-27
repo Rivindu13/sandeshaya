@@ -2,7 +2,7 @@
 
 import React, { useEffect, useId, useRef, useState } from "react";
 import { Button, Input } from "@/components/ui";
-import { requestUploadUrl } from "@/features/media/actions/mediaActions";
+import { mediaUrl, uploadImage } from "@/features/media/upload";
 import type { ArticleBodyPhoto } from "../types";
 
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
@@ -25,17 +25,27 @@ export interface ArticlePhotoFieldProps {
   onChange: (photo: ArticleBodyPhoto | null) => void;
   /** Lets the form block saving while an upload is still running. */
   onUploadingChange?: (isUploading: boolean) => void;
+  /** Heading of the box. */
+  label?: string;
+  /** Ask for a caption (the cover photo has none). Defaults to true. */
+  withCaption?: boolean;
+  /** Used to give each field its own test ids. */
+  testIdPrefix?: string;
 }
 
 /**
- * Photo shown after the article body. Editors can drag an image onto the
- * drop zone or click it to pick a file. The file is uploaded straight away
- * through the signed-URL upload action; the article only stores its key.
+ * A photo for an article (the cover, or the photo after the body). Editors
+ * drag an image onto the drop zone or click it to pick a file. It is
+ * uploaded straight away: the backend checks it, strips hidden data, makes
+ * the web sizes, and returns its key, which is all the article stores.
  */
 export const ArticlePhotoField: React.FC<ArticlePhotoFieldProps> = ({
   value,
   onChange,
   onUploadingChange,
+  label = "Photo After Article Body (ඡායාරූපය)",
+  withCaption = true,
+  testIdPrefix = "article-photo",
 }) => {
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -70,11 +80,7 @@ export const ArticlePhotoField: React.FC<ArticlePhotoFieldProps> = ({
     setPreviewUrl(URL.createObjectURL(file));
     setUploading(true);
 
-    const res = await requestUploadUrl({
-      filename: file.name,
-      mimeType: file.type as AcceptedType,
-      byteSize: file.size,
-    });
+    const res = await uploadImage(file);
 
     if (!res.success || !res.data) {
       setUploading(false);
@@ -84,9 +90,6 @@ export const ArticlePhotoField: React.FC<ArticlePhotoFieldProps> = ({
       return;
     }
 
-    // In production the browser PUTs the file to the signed URL, as in
-    // MediaUploader: await fetch(res.data.uploadUrl, { method: "PUT", body: file,
-    // headers: { "Content-Type": file.type } })
     setUploading(false);
     onChange({
       objectKey: res.data.objectKey,
@@ -135,13 +138,14 @@ export const ArticlePhotoField: React.FC<ArticlePhotoFieldProps> = ({
   };
 
   const hasPhoto = Boolean(value || previewUrl);
+  // A photo saved earlier: show the processed copy from the site.
+  const savedUrl = mediaUrl(value?.objectKey, "article");
+  const shownUrl = previewUrl || savedUrl;
 
   return (
     <div className="rounded-lg border border-border bg-card p-4 space-y-3">
       <div className="flex items-center justify-between pb-2 border-b border-border text-xs text-muted-foreground">
-        <span className="font-semibold uppercase tracking-wider">
-          Photo After Article Body (ඡායාරූපය)
-        </span>
+        <span className="font-semibold uppercase tracking-wider">{label}</span>
         <span>Optional</span>
       </div>
 
@@ -154,7 +158,7 @@ export const ArticlePhotoField: React.FC<ArticlePhotoFieldProps> = ({
         className="sr-only"
         tabIndex={-1}
         aria-hidden="true"
-        data-testid="article-photo-input"
+        data-testid={`${testIdPrefix}-input`}
       />
 
       {!hasPhoto ? (
@@ -173,7 +177,7 @@ export const ArticlePhotoField: React.FC<ArticlePhotoFieldProps> = ({
           onDragLeave={handleDragLeave}
           onDragOver={handleDragOver}
           onDrop={handleDrop}
-          data-testid="article-photo-dropzone"
+          data-testid={`${testIdPrefix}-dropzone`}
           className={`flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-6 py-10 text-center cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
             isDragging
               ? "border-primary bg-primary/10"
@@ -211,10 +215,10 @@ export const ArticlePhotoField: React.FC<ArticlePhotoFieldProps> = ({
             onDragOver={handleDragOver}
             onDrop={handleDrop}
           >
-            {previewUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element -- local blob preview, not an optimisable remote image
+            {shownUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element -- local blob preview / CMS preview, not worth optimising
               <img
-                src={previewUrl}
+                src={shownUrl}
                 alt={value?.altText || "Selected photo preview"}
                 className="max-h-80 w-full object-contain"
               />
@@ -263,14 +267,18 @@ export const ArticlePhotoField: React.FC<ArticlePhotoFieldProps> = ({
           </div>
 
           {value && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className={`grid grid-cols-1 gap-4 ${withCaption ? "sm:grid-cols-2" : ""}`}>
+              {withCaption && (
+                <Input
+                  id={`${testIdPrefix}-caption`}
+                  label="Caption (ශීර්ෂ පාඨය)"
+                  placeholder="Shown under the photo"
+                  value={value.caption}
+                  onChange={(e) => onChange({ ...value, caption: e.target.value })}
+                />
+              )}
               <Input
-                label="Caption (ශීර්ෂ පාඨය)"
-                placeholder="Shown under the photo"
-                value={value.caption}
-                onChange={(e) => onChange({ ...value, caption: e.target.value })}
-              />
-              <Input
+                id={`${testIdPrefix}-alt`}
                 label="Image description (for screen readers)"
                 placeholder="Describe what the photo shows"
                 value={value.altText}

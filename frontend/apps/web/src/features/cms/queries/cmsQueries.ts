@@ -1,4 +1,7 @@
-import { CmsStats, ArticleStatus } from "../types";
+// Server-side only. The backend decides which articles each account may see
+// (the Admin sees all; an Editor sees only their own).
+import { ApiError, apiFetch, toQuery } from "@/lib/api-client";
+import type { ArticleStatus, CmsArticleDetail, CmsStats } from "../types";
 
 export interface CmsArticleListItem {
   id: string;
@@ -7,46 +10,31 @@ export interface CmsArticleListItem {
   categoryName: string;
   authorName: string;
   status: ArticleStatus;
+  isLeadStory?: boolean;
+  publishedAt?: string | null;
   updatedAt: string;
 }
 
-export async function getCmsDashboardStats(): Promise<CmsStats> {
-  return {
-    totalArticles: 24,
-    publishedCount: 18,
-    pendingReviewCount: 4,
-    draftsCount: 2,
-  };
+export async function getCmsDashboardStats(token: string): Promise<CmsStats> {
+  return apiFetch<CmsStats>("/api/v1/cms/articles/stats", { token });
 }
 
-export async function getCmsArticles(): Promise<CmsArticleListItem[]> {
-  return [
-    {
-      id: "art-01",
-      title: "ඩිජිටල් මාධ්‍ය සහ ජාතික තොරතුරු පනත පාර්ලිමේන්තුවේදී සම්මත වෙයි",
-      slug: "parliament-passes-digital-media-act",
-      categoryName: "දේශපාලන",
-      authorName: "කසුන් පෙරේරා",
-      status: "published",
-      updatedAt: "2026-10-14T10:00:00.000Z",
-    },
-    {
-      id: "art-02",
-      title: "ශ්‍රී ලංකාවේ අපනයන ආදායම සියයට 8කින් ඉහළ ගිය බව මහ බැංකුව පවසයි",
-      slug: "central-bank-reports-export-revenue-growth",
-      categoryName: "ආර්ථික",
-      authorName: "නිලන්ති ද සිල්වා",
-      status: "published",
-      updatedAt: "2026-10-14T07:30:00.000Z",
-    },
-    {
-      id: "art-06",
-      title: "නව අධිවේගී මාර්ග සංවර්ධන ව්‍යාපෘතියක් පිළිබඳ යෝජනාව",
-      slug: "new-highway-development-proposal",
-      categoryName: "ආර්ථික",
-      authorName: "සුපුන් දිසානායක",
-      status: "pending",
-      updatedAt: "2026-10-14T05:00:00.000Z",
-    },
-  ];
+export async function getCmsArticles(
+  token: string,
+  options: { status?: ArticleStatus; limit?: number } = {}
+): Promise<CmsArticleListItem[]> {
+  return apiFetch<CmsArticleListItem[]>(`/api/v1/cms/articles${toQuery(options)}`, { token });
+}
+
+/** One article for the editor, or null if it doesn't exist (or isn't yours). */
+export async function getCmsArticle(token: string, id: string): Promise<CmsArticleDetail | null> {
+  try {
+    return await apiFetch<CmsArticleDetail>(`/api/v1/cms/articles/${encodeURIComponent(id)}`, {
+      token,
+    });
+  } catch (error) {
+    // 404 = missing or someone else's; 422 = not a valid id.
+    if (error instanceof ApiError && (error.status === 404 || error.status === 422)) return null;
+    throw error;
+  }
 }

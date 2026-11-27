@@ -11,6 +11,7 @@ export const EDITOR_PERMISSIONS = {
   MEDIA_UPLOAD: "media.upload",
   TICKER_MANAGE: "ticker.manage",
   ADS_MANAGE: "ads.manage",
+  COMMENTS_MODERATE: "comments.moderate",
 } as const;
 
 export type EditorPermission = (typeof EDITOR_PERMISSIONS)[keyof typeof EDITOR_PERMISSIONS];
@@ -45,6 +46,11 @@ export const PERMISSION_LABELS: Record<
     label: "Advertisements",
     sinhala: "දැන්වීම්",
     description: "Manage ad campaigns and placements.",
+  },
+  "comments.moderate": {
+    label: "Moderate comments",
+    sinhala: "පාඨක අදහස් අනුමත කිරීම",
+    description: "Approve or reject readers' comments before they appear.",
   },
 };
 

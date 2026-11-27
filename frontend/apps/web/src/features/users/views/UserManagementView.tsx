@@ -1,12 +1,12 @@
 import React from "react";
-import { getSession } from "@/lib/auth";
-import { listUsers } from "../server/userStore";
+import { requireAdmin } from "@/lib/auth";
+import { listUsers } from "../server/userQueries";
 import { UserManagementClient } from "../components/UserManagementClient";
 
 /** Admin-only screen for Editor accounts (the page wraps it in an AccessGate). */
 export async function UserManagementView() {
-  const session = await getSession();
-  const users = listUsers();
+  const session = await requireAdmin();
+  const users = await listUsers(session.token);
 
   return (
     <div className="space-y-6">
@@ -15,12 +15,13 @@ export async function UserManagementView() {
           User Accounts (පරිශීලක ගිණුම්)
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Create or delete Editor accounts and choose what each Editor can do. Only the Admin
-          can see this page.
+          Create or delete Editor accounts and choose what each Editor can do. New Editors
+          receive an email with a link to set their own password. Only the Admin can see this
+          page.
         </p>
       </div>
 
-      <UserManagementClient users={users} currentUserId={session?.user.id ?? ""} />
+      <UserManagementClient users={users} currentUserId={session.user.id} />
     </div>
   );
 }

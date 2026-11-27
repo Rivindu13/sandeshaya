@@ -1,18 +1,16 @@
+import { apiFetch } from "@/lib/api-client";
 import { WeatherData } from "../types";
 
+/**
+ * Current Colombo weather, or null when it's unavailable. The backend keeps
+ * readings for 15 minutes and falls back to the last good one, so this never
+ * holds up the page; null simply hides the weather card (WEATHER-01).
+ */
 export async function getCurrentWeather(): Promise<WeatherData | null> {
   try {
-    return {
-      city: "Colombo",
-      citySinhala: "කොළඹ",
-      temperatureC: 30,
-      condition: "Partly Cloudy",
-      conditionSinhala: "මද වශයෙන් වළාකුළු සහිතයි",
-      humidity: 78,
-      updatedAt: "2026-10-14T08:00:00.000Z",
-    };
+    return await apiFetch<WeatherData>("/api/v1/weather", { timeoutMs: 3000 });
   } catch (error) {
-    console.error("Weather service fetch failed:", error);
+    console.warn("[weather] unavailable:", error instanceof Error ? error.message : error);
     return null;
   }
 }

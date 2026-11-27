@@ -12,6 +12,8 @@ export interface ArticleImageGraphicProps {
   showLabels?: boolean;
   /** Small thumbnail: just the background and a small centre icon, no text. */
   compact?: boolean;
+  /** Load this image first (the big photo at the top of a page). */
+  priority?: boolean;
 }
 
 export const ArticleImageGraphic: React.FC<ArticleImageGraphicProps> = ({
@@ -23,6 +25,7 @@ export const ArticleImageGraphic: React.FC<ArticleImageGraphicProps> = ({
   isHero = false,
   showLabels = true,
   compact = false,
+  priority = false,
 }) => {
   if (imageUrl) {
     return (
@@ -30,6 +33,9 @@ export const ArticleImageGraphic: React.FC<ArticleImageGraphicProps> = ({
         <ResponsiveImage
           src={imageUrl}
           alt={title}
+          width={isHero ? 1600 : 800}
+          height={isHero ? 1000 : 500}
+          priority={priority}
           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
         {showLabels && !compact && (

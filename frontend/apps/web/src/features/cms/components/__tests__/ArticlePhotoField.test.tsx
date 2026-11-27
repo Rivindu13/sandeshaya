@@ -4,9 +4,10 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { ArticlePhotoField, validatePhotoFile } from "../ArticlePhotoField";
 import type { ArticleBodyPhoto } from "../../types";
 
-const requestUploadUrl = vi.fn();
-vi.mock("@/features/media/actions/mediaActions", () => ({
-  requestUploadUrl: (input: unknown) => requestUploadUrl(input),
+const uploadImage = vi.fn();
+vi.mock("@/features/media/upload", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/media/upload")>()),
+  uploadImage: (file: File) => uploadImage(file),
 }));
 
 // jsdom has no object URLs
@@ -47,10 +48,10 @@ describe("validatePhotoFile", () => {
 
 describe("ArticlePhotoField", () => {
   beforeEach(() => {
-    requestUploadUrl.mockReset();
-    requestUploadUrl.mockResolvedValue({
+    uploadImage.mockReset();
+    uploadImage.mockResolvedValue({
       success: true,
-      data: { uploadUrl: "https://storage/x", objectKey: "uploads/123-abc.jpg", expiresInSeconds: 300 },
+      data: { objectKey: "uploads/123-abc.jpg", url: "/media/123-abc/article.webp" },
     });
   });
 
@@ -71,11 +72,9 @@ describe("ArticlePhotoField", () => {
         altText: "",
       })
     );
-    expect(requestUploadUrl).toHaveBeenCalledWith({
-      filename: "parliament.jpg",
-      mimeType: "image/jpeg",
-      byteSize: 1024,
-    });
+    expect(uploadImage).toHaveBeenCalledWith(
+      expect.objectContaining({ name: "parliament.jpg", type: "image/jpeg", size: 1024 })
+    );
     expect(screen.getByRole("img")).toHaveAttribute("src", "blob:preview");
     expect(screen.getByLabelText(/Caption/)).toBeInTheDocument();
     expect(screen.getByLabelText(/Image description/)).toBeInTheDocument();
@@ -101,11 +100,11 @@ describe("ArticlePhotoField", () => {
     });
 
     expect(screen.getByRole("alert")).toHaveTextContent("Only JPG, PNG or WebP");
-    expect(requestUploadUrl).not.toHaveBeenCalled();
+    expect(uploadImage).not.toHaveBeenCalled();
   });
 
   it("shows the upload error and goes back to the drop zone if the upload is refused", async () => {
-    requestUploadUrl.mockResolvedValue({ success: false, error: "Unauthorized: Authentication required" });
+    uploadImage.mockResolvedValue({ success: false, error: "Unauthorized: Authentication required" });
     render(<Harness />);
 
     fireEvent.drop(screen.getByTestId("article-photo-dropzone"), {

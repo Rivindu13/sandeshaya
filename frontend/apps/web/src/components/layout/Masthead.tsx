@@ -7,9 +7,11 @@ import type { WeatherData } from "@/features/weather/types";
 
 export interface MastheadProps {
   weather?: WeatherData | null;
+  /** Live weather card that loads on its own (used instead of `weather`). */
+  weatherSlot?: React.ReactNode;
 }
 
-export const Masthead: React.FC<MastheadProps> = ({ weather = null }) => {
+export const Masthead: React.FC<MastheadProps> = ({ weather = null, weatherSlot }) => {
   return (
     <header role="banner" className="border-b border-border bg-card" data-theme="dark">
       {/* Accessible Skip-to-Content Link */}
@@ -84,11 +86,12 @@ export const Masthead: React.FC<MastheadProps> = ({ weather = null }) => {
             <span className="sr-only">SANDESHAYA • NATIONAL DIGITAL JOURNALISM</span>
           </Link>
 
-          {weather && (
-            <div className="ml-auto hidden w-80 md:block">
-              <WeatherCard weather={weather} topLine={<ClientDate />} />
-            </div>
-          )}
+          {weatherSlot ??
+            (weather && (
+              <div className="ml-auto hidden w-80 md:block">
+                <WeatherCard weather={weather} topLine={<ClientDate />} />
+              </div>
+            ))}
         </div>
       </div>
     </header>

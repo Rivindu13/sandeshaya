@@ -1,13 +1,16 @@
 import React from "react";
 import Link from "next/link";
 import { ADMIN_ROUTES } from "@/constants/routes";
+import { requireAuth } from "@/lib/auth";
 import { getCmsDashboardStats, getCmsArticles } from "../queries/cmsQueries";
 import { ArticleStatusBadge } from "../components/ArticleStatusBadge";
 
+/** Newsroom overview. The Admin sees everything; an Editor sees their own work. */
 export const DashboardView: React.FC = async () => {
+  const { token } = await requireAuth();
   const [stats, recentArticles] = await Promise.all([
-    getCmsDashboardStats(),
-    getCmsArticles(),
+    getCmsDashboardStats(token),
+    getCmsArticles(token, { limit: 8 }),
   ]);
 
   return (

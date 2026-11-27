@@ -3,9 +3,10 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { BannerUploadField, parseSizes, validateBannerFile } from "../BannerUploadField";
 
-const requestUploadUrl = vi.fn();
-vi.mock("@/features/media/actions/mediaActions", () => ({
-  requestUploadUrl: (input: unknown) => requestUploadUrl(input),
+const uploadImage = vi.fn();
+vi.mock("@/features/media/upload", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/media/upload")>()),
+  uploadImage: (file: File) => uploadImage(file),
 }));
 
 URL.createObjectURL = vi.fn(() => "blob:banner-preview");
@@ -71,10 +72,10 @@ describe("BannerUploadField", () => {
   beforeEach(() => {
     fakeImageSize = { width: 728, height: 90 };
     globalThis.Image = FakeImage as unknown as typeof Image;
-    requestUploadUrl.mockReset();
-    requestUploadUrl.mockResolvedValue({
+    uploadImage.mockReset();
+    uploadImage.mockResolvedValue({
       success: true,
-      data: { uploadUrl: "https://storage/x", objectKey: "uploads/1-banner.png", expiresInSeconds: 300 },
+      data: { objectKey: "uploads/1-banner", url: "/media/1-banner/article.webp" },
     });
   });
   afterEach(() => {
@@ -91,9 +92,9 @@ describe("BannerUploadField", () => {
     fireEvent.drop(zone, { dataTransfer: { files: [makeFile("bank.png", "image/png")] } });
 
     await waitFor(() =>
-      expect(onChange).toHaveBeenCalledWith("blob:banner-preview", "uploads/1-banner.png")
+      expect(onChange).toHaveBeenCalledWith("/media/1-banner/article.webp", "uploads/1-banner")
     );
-    expect(screen.getByAltText("Banner preview")).toHaveAttribute("src", "blob:banner-preview");
+    expect(screen.getByAltText("Banner preview")).toHaveAttribute("src", "/media/1-banner/article.webp");
     expect(screen.getByText("Uploaded: bank.png")).toBeInTheDocument();
     expect(screen.queryByRole("status")).not.toBeInTheDocument(); // right size, no warning
   });
@@ -107,11 +108,9 @@ describe("BannerUploadField", () => {
     });
 
     await waitFor(() => expect(onChange).toHaveBeenCalled());
-    expect(requestUploadUrl).toHaveBeenCalledWith({
-      filename: "bank.jpg",
-      mimeType: "image/jpeg",
-      byteSize: 2048,
-    });
+    expect(uploadImage).toHaveBeenCalledWith(
+      expect.objectContaining({ name: "bank.jpg", type: "image/jpeg", size: 2048 })
+    );
   });
 
   it("warns when the banner isn't the placement's size, but still uploads it", async () => {
@@ -133,7 +132,7 @@ describe("BannerUploadField", () => {
       dataTransfer: { files: [makeFile("brief.pdf", "application/pdf")] },
     });
     expect(screen.getByRole("alert")).toHaveTextContent("Only JPG, PNG or WebP");
-    expect(requestUploadUrl).not.toHaveBeenCalled();
+    expect(uploadImage).not.toHaveBeenCalled();
   });
 
   it("removes the banner", async () => {

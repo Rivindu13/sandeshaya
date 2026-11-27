@@ -6,7 +6,7 @@ import { CmsArticleListItem } from "../queries/cmsQueries";
 import { ArticleStatus } from "../types";
 import { ADMIN_ROUTES } from "@/constants/routes";
 import { ArticleStatusBadge } from "./ArticleStatusBadge";
-import { EmptyState, Badge } from "@/components/ui";
+import { EmptyState } from "@/components/ui";
 
 export interface ArticleListClientProps {
   initialArticles: CmsArticleListItem[];
@@ -27,11 +27,16 @@ export const ArticleListClient: React.FC<ArticleListClientProps> = ({
     return matchesStatus && matchesSearch;
   });
 
+  const countOf = (status: ArticleStatus) =>
+    initialArticles.filter((a) => a.status === status).length;
   const counts = {
     all: initialArticles.length,
-    published: initialArticles.filter((a) => a.status === "published").length,
-    pending: initialArticles.filter((a) => a.status === "pending").length,
-    draft: initialArticles.filter((a) => a.status === "draft").length,
+    published: countOf("published"),
+    pending: countOf("pending"),
+    approved: countOf("approved"),
+    draft: countOf("draft"),
+    rejected: countOf("rejected"),
+    archived: countOf("archived"),
   };
 
   return (
@@ -65,8 +70,14 @@ export const ArticleListClient: React.FC<ArticleListClientProps> = ({
             { id: "all", label: "All Stories", count: counts.all },
             { id: "published", label: "Published", count: counts.published },
             { id: "pending", label: "Pending Review", count: counts.pending },
+            { id: "approved", label: "Approved", count: counts.approved },
             { id: "draft", label: "Drafts", count: counts.draft },
-          ].map((tab) => (
+            { id: "rejected", label: "Sent Back", count: counts.rejected },
+            { id: "archived", label: "Archived", count: counts.archived },
+          ]
+            // Keep the main tabs; show the others only when they have articles.
+            .filter((tab) => tab.count > 0 || ["all", "published", "pending", "draft"].includes(tab.id))
+            .map((tab) => (
             <button
               key={tab.id}
               role="tab"
@@ -161,6 +172,11 @@ export const ArticleListClient: React.FC<ArticleListClientProps> = ({
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       <ArticleStatusBadge status={article.status} />
+                      {article.isLeadStory && (
+                        <span className="ml-2 text-[10px] font-bold uppercase text-primary" title="Homepage lead story">
+                          ★ Lead
+                        </span>
+                      )}
                     </td>
                     <td className="px-4 py-3 text-xs text-muted-foreground whitespace-nowrap">
                       {new Intl.DateTimeFormat("en-GB", {

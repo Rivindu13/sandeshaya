@@ -1,7 +1,8 @@
 
+from datetime import datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import String
+from sqlalchemy import Boolean, DateTime, Integer, String, Text, func, text
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -22,10 +23,37 @@ class Category(Base):
         unique=True,
     )
 
+    name_sinhala: Mapped[str] = mapped_column(String(100))
+
     slug: Mapped[str] = mapped_column(
         String(100),
         unique=True,
         index=True,
+    )
+
+    description: Mapped[str | None] = mapped_column(Text)
+
+    sort_order: Mapped[int] = mapped_column(
+        Integer,
+        default=0,
+        server_default=text("0"),
+    )
+
+    is_active: Mapped[bool] = mapped_column(
+        Boolean,
+        default=True,
+        server_default=text("true"),
+    )
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+    )
+
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
     )
 
     articles: Mapped[list["Article"]] = relationship(

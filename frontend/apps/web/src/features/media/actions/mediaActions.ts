@@ -1,39 +1,30 @@
 "use server";
 
 import { z } from "zod";
+import { revalidatePath } from "next/cache";
 import { createSafeAction } from "@/lib/safe-action";
 import { requirePermission } from "@/lib/auth";
+import { apiFetch, userMessage } from "@/lib/api-client";
 import { EDITOR_PERMISSIONS } from "@/constants/permissions";
-import { mediaClient } from "@/lib/media-client";
+import { ADMIN_ROUTES } from "@/constants/routes";
 
-const requestUploadUrlSchema = z.object({
-  filename: z.string().min(1),
-  mimeType: z.enum(["image/jpeg", "image/png", "image/webp", "image/avif"]),
-  byteSize: z.number().max(10 * 1024 * 1024, "File size must not exceed 10MB"),
-});
+/*
+ * Uploading happens through the /api/media/upload route (files are too big
+ * for a server action). This file holds the other media library actions.
+ */
 
-export const requestUploadUrl = createSafeAction(
-  requestUploadUrlSchema,
-  async ({ filename, mimeType }) => {
-    // 1. Verify the Admin, or an Editor allowed to upload photos
-    await requirePermission(EDITOR_PERMISSIONS.MEDIA_UPLOAD);
-
-    // 2. Generate random, unpredictable object key server-side (security baseline)
-    const ext = filename.split(".").pop() || "jpg";
-    const objectKey = `uploads/${Date.now()}-${Math.random().toString(36).substring(2, 9)}.${ext}`;
-
-    // 3. Obtain signed PUT URL from storage adapter
-    const result = await mediaClient.generateSignedUploadUrl({
-      objectKey,
-      mimeType,
-      expiresInSeconds: 300,
-      isPublic: false, // quarantine/private original
-    });
-
-    return {
-      uploadUrl: result.uploadUrl,
-      objectKey: result.objectKey,
-      expiresInSeconds: result.expiresInSeconds,
-    };
+/** Delete a photo nobody uses. The backend refuses photos used in an article,
+ * and Editors may only delete their own uploads. */
+export const deleteMediaAsset = createSafeAction(
+  z.object({ id: z.string().uuid() }),
+  async ({ id }) => {
+    const { token } = await requirePermission(EDITOR_PERMISSIONS.MEDIA_UPLOAD);
+    try {
+      await apiFetch<void>(`/api/v1/cms/media/${id}`, { method: "DELETE", token });
+    } catch (error) {
+      throw new Error(userMessage(error));
+    }
+    revalidatePath(ADMIN_ROUTES.MEDIA);
+    return { id };
   }
 );

@@ -9,11 +9,8 @@ export const envSchema = z.object({
   APP_URL: z.string().url().default("http://localhost:3000"),
   APP_TIMEZONE: z.string().default("Asia/Colombo"),
 
-  // PostgreSQL Application Database
-  DATABASE_URL: z
-    .string()
-    .min(1, "DATABASE_URL is required")
-    .default("postgresql://sandeshaya_app:replace_me@localhost:5432/sandeshaya"),
+  // Sandeshaya FastAPI backend (owns the PostgreSQL database)
+  API_BASE_URL: z.string().url().default("http://127.0.0.1:8000"),
 
   // Object Storage configuration
   OBJECT_STORAGE_PROVIDER: z.string().default("s3-compatible"),

@@ -8,13 +8,22 @@ import type { WeatherData } from "@/features/weather/types";
 export interface SiteLayoutProps {
   children: React.ReactNode;
   weather?: WeatherData | null;
+  /** Live weather card that loads on its own (used instead of `weather`). */
+  weatherSlot?: React.ReactNode;
+  /** Sponsor banner above the footer (rendered by the page layout). */
+  footerAd?: React.ReactNode;
 }
 
-export const SiteLayout: React.FC<SiteLayoutProps> = ({ children, weather = null }) => {
+export const SiteLayout: React.FC<SiteLayoutProps> = ({
+  children,
+  weather = null,
+  weatherSlot,
+  footerAd,
+}) => {
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground selection:bg-primary/20 selection:text-primary">
       {/* Newspaper Header & Masthead */}
-      <Masthead weather={weather} />
+      <Masthead weather={weather} weatherSlot={weatherSlot} />
 
       {/* Sticky Category Navigation */}
       <Suspense
@@ -37,6 +46,8 @@ export const SiteLayout: React.FC<SiteLayoutProps> = ({ children, weather = null
       >
         {children}
       </Container>
+
+      {footerAd}
 
       {/* Site Footer */}
       <Footer />

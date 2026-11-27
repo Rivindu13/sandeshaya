@@ -1,117 +1,135 @@
 "use client";
 
-import React, { useState } from "react";
-import { MediaAsset } from "../types";
+import React, { useState, useTransition } from "react";
+import { Badge, Button, EmptyState, Notification } from "@/components/ui";
 import { MediaUploader } from "./MediaUploader";
-import { Badge, EmptyState } from "@/components/ui";
+import { deleteMediaAsset } from "../actions/mediaActions";
+import type { MediaAsset } from "../types";
 
 export interface MediaLibraryClientProps {
   initialAssets: MediaAsset[];
+  /** Editors may delete only their own uploads; the Admin may delete any. */
+  currentUserName?: string;
+  isAdmin?: boolean;
 }
+
+type Filter = "all" | "used" | "unused";
+
+const formatBytes = (bytes: number) => {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+};
 
 export const MediaLibraryClient: React.FC<MediaLibraryClientProps> = ({
   initialAssets,
+  currentUserName,
+  isAdmin = false,
 }) => {
   const [assets, setAssets] = useState<MediaAsset[]>(initialAssets);
-  const [filterRendition, setFilterRendition] = useState<string>("all");
+  const [filter, setFilter] = useState<Filter>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [isDeleting, startDeleting] = useTransition();
 
-  const handleUploadComplete = (objectKey: string) => {
-    const newAsset: MediaAsset = {
-      id: "media-" + Date.now(),
-      objectKey,
-      rendition: "watermarked",
-      mimeType: "image/webp",
-      byteSize: 184000,
-      width: 1200,
-      height: 800,
-      creditLine: "Sandeshaya Photo Pool",
-      processingStatus: "ready",
-      createdAt: new Date().toISOString(),
-    };
-    setAssets([newAsset, ...assets]);
+  const handleCopyKey = async (key: string) => {
+    try {
+      await navigator.clipboard.writeText(key);
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey(null), 2000);
+    } catch {
+      // Clipboard blocked: the key is visible on the card anyway.
+    }
   };
 
-  const handleCopyKey = (key: string) => {
-    navigator.clipboard.writeText(key);
-    setCopiedKey(key);
-    setTimeout(() => setCopiedKey(null), 2000);
+  const handleDelete = (asset: MediaAsset) => {
+    setMessage(null);
+    startDeleting(async () => {
+      const res = await deleteMediaAsset({ id: asset.id });
+      if (res.success) {
+        setAssets((list) => list.filter((a) => a.id !== asset.id));
+        setMessage({ type: "success", text: "Photo deleted." });
+      } else {
+        setMessage({ type: "error", text: res.error || "Could not delete the photo." });
+      }
+    });
   };
 
+  const q = searchQuery.trim().toLowerCase();
   const filteredAssets = assets.filter((asset) => {
-    const matchesRendition =
-      filterRendition === "all" || asset.rendition === filterRendition;
+    const matchesFilter =
+      filter === "all" || (filter === "used" ? asset.inUse : !asset.inUse);
     const matchesSearch =
-      asset.objectKey.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (asset.creditLine &&
-        asset.creditLine.toLowerCase().includes(searchQuery.toLowerCase()));
-    return matchesRendition && matchesSearch;
+      !q ||
+      (asset.originalFilename ?? "").toLowerCase().includes(q) ||
+      (asset.creditLine ?? "").toLowerCase().includes(q) ||
+      (asset.uploadedBy ?? "").toLowerCase().includes(q);
+    return matchesFilter && matchesSearch;
   });
 
-  const formatBytes = (bytes: number) => {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  const counts = {
+    all: assets.length,
+    used: assets.filter((a) => a.inUse).length,
+    unused: assets.filter((a) => !a.inUse).length,
   };
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-foreground">
-            Media Library & Storage Pipeline
-          </h2>
+          <h2 className="text-2xl font-bold tracking-tight text-foreground">Media Library</h2>
           <p className="text-sm text-muted-foreground">
-            Upload and manage high-resolution original images and watermarked public
-            renditions.
+            Photos uploaded for articles. Each upload is checked, cleaned of hidden data and
+            resized for the web; originals are kept privately.
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-xs text-muted-foreground">Total Assets:</span>
+          <span className="text-xs text-muted-foreground">Photos:</span>
           <Badge variant="brand">{assets.length}</Badge>
         </div>
       </div>
 
-      {/* Cloud Uploader */}
-      <MediaUploader onUploadComplete={handleUploadComplete} />
+      <MediaUploader
+        onUploadComplete={(asset) => {
+          setAssets((list) => [asset, ...list]);
+          setMessage(null);
+        }}
+      />
 
-      {/* Filters & Search Toolbar */}
+      {message && (
+        <Notification variant={message.type} message={message.text} onClose={() => setMessage(null)} />
+      )}
+
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
-        {/* Rendition Filter Pills */}
-        <div
-          className="flex flex-wrap gap-1.5"
-          role="tablist"
-          aria-label="Filter renditions"
-        >
-          {[
-            { id: "all", label: "All Assets" },
-            { id: "watermarked", label: "Watermarked (Public)" },
-            { id: "article", label: "Article Standard" },
-            { id: "thumbnail", label: "Thumbnails" },
-            { id: "original", label: "Originals (Private)" },
-          ].map((tab) => (
+        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Filter photos">
+          {(
+            [
+              { id: "all", label: "All Photos" },
+              { id: "used", label: "Used in Articles" },
+              { id: "unused", label: "Not Used" },
+            ] as const
+          ).map((tab) => (
             <button
               key={tab.id}
               role="tab"
-              aria-selected={filterRendition === tab.id}
-              onClick={() => setFilterRendition(tab.id)}
+              aria-selected={filter === tab.id}
+              onClick={() => setFilter(tab.id)}
               className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
-                filterRendition === tab.id
+                filter === tab.id
                   ? "bg-primary text-primary-foreground shadow-xs"
                   : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
               }`}
             >
-              {tab.label}
+              {tab.label} ({counts[tab.id]})
             </button>
           ))}
         </div>
 
-        {/* Search input */}
         <div className="w-full sm:w-64">
           <input
             type="search"
-            placeholder="Search assets by key..."
+            placeholder="Search by file name, credit or uploader..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full h-9 rounded-md border border-input bg-background px-3 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -119,87 +137,65 @@ export const MediaLibraryClient: React.FC<MediaLibraryClientProps> = ({
         </div>
       </div>
 
-      {/* Media Grid */}
       {filteredAssets.length === 0 ? (
         <EmptyState
-          title="මාධ්‍ය ගොනු කිසිවක් හමු නොවීය (No Media Assets)"
-          description="තෝරාගත් කාණ්ඩය යටතේ කිසිදු ඡායාරූපයක් හමු නොවීය. ඉහත පෝරමය මඟින් නව ඡායාරූපයක් එක් කරන්න."
+          title="මාධ්‍ය ගොනු කිසිවක් හමු නොවීය (No Photos)"
+          description={
+            assets.length === 0
+              ? "තවම ඡායාරූප උඩුගත කර නැත. ඉහත පෝරමය මඟින් පළමු ඡායාරූපය එක් කරන්න."
+              : "තෝරාගත් සෙවුම යටතේ කිසිදු ඡායාරූපයක් හමු නොවීය."
+          }
         />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
           {filteredAssets.map((asset) => {
-            const isWatermarked =
-              asset.rendition === "watermarked" || asset.rendition === "article";
-
+            const canDelete = !asset.inUse && (isAdmin || asset.uploadedBy === currentUserName);
             return (
               <div
                 key={asset.id}
-                className="rounded-lg border border-border bg-card overflow-hidden group shadow-xs hover:border-primary/50 transition-all flex flex-col justify-between"
+                className="rounded-lg border border-border bg-card overflow-hidden shadow-xs flex flex-col"
+                data-testid="media-card"
               >
-                {/* Visual Thumbnail Area */}
-                <div className="h-40 bg-gradient-to-br from-neutral-800 to-neutral-950 flex flex-col items-center justify-center p-3 relative text-center">
-                  <span className="text-3xl mb-1 opacity-80">🖼️</span>
-                  <span className="text-xs font-mono text-neutral-300 line-clamp-2 px-2">
-                    {asset.objectKey.split("/").pop()}
-                  </span>
-
-                  {/* Watermark Pill */}
-                  {isWatermarked && (
-                    <div className="absolute top-2 left-2 flex items-center gap-1 rounded bg-black/80 px-1.5 py-0.5 text-[9px] font-semibold text-white backdrop-blur-xs">
-                      <span>© සන්දේශය</span>
-                    </div>
-                  )}
-
-                  {/* Processing Status Badge */}
-                  <div className="absolute top-2 right-2">
-                    <span
-                      className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
-                        asset.processingStatus === "ready"
-                          ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                          : asset.processingStatus === "quarantine"
-                            ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
-                            : "bg-rose-500/20 text-rose-300 border border-rose-500/30"
-                      }`}
-                    >
-                      {asset.processingStatus}
+                {/* eslint-disable-next-line @next/next/no-img-element -- already a small processed thumbnail */}
+                <img
+                  src={asset.thumbnailUrl}
+                  alt={asset.originalFilename ?? "Uploaded photo"}
+                  loading="lazy"
+                  className="h-40 w-full object-cover bg-muted"
+                />
+                <div className="p-3 space-y-2 text-xs flex-1 flex flex-col">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="font-semibold text-foreground truncate" title={asset.originalFilename ?? ""}>
+                      {asset.originalFilename ?? "Untitled photo"}
                     </span>
+                    {asset.inUse ? (
+                      <Badge variant="success">In use</Badge>
+                    ) : (
+                      <Badge variant="outline">Not used</Badge>
+                    )}
                   </div>
-
-                  {asset.width && asset.height && (
-                    <div className="absolute bottom-2 right-2 text-[10px] text-neutral-400 font-mono">
-                      {asset.width} × {asset.height}
-                    </div>
-                  )}
-                </div>
-
-                {/* Metadata Details */}
-                <div className="p-3 text-xs space-y-2 border-t border-border">
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-foreground capitalize">
-                      {asset.rendition}
-                    </span>
-                    <span className="text-muted-foreground text-[11px]">
-                      {formatBytes(asset.byteSize)}
-                    </span>
+                  <div className="text-muted-foreground">
+                    {asset.width} × {asset.height} · {formatBytes(asset.byteSize)}
                   </div>
-
-                  {asset.creditLine && (
-                    <div className="text-[11px] text-muted-foreground truncate">
-                      📷 {asset.creditLine}
-                    </div>
+                  {asset.creditLine && <div className="text-muted-foreground">📷 {asset.creditLine}</div>}
+                  {asset.uploadedBy && (
+                    <div className="text-muted-foreground">Uploaded by {asset.uploadedBy}</div>
                   )}
-
-                  <div className="pt-2 border-t border-border/60 flex items-center justify-between">
-                    <span className="text-[10px] font-mono text-muted-foreground truncate max-w-[140px]">
-                      {asset.objectKey}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleCopyKey(asset.objectKey)}
-                      className="text-primary hover:underline text-[11px] font-semibold cursor-pointer shrink-0"
+                  <div className="mt-auto pt-2 flex flex-wrap gap-2">
+                    <Button size="sm" variant="outline" onClick={() => handleCopyKey(asset.objectKey)}>
+                      {copiedKey === asset.objectKey ? "Copied!" : "Copy reference"}
+                    </Button>
+                    <a
+                      href={asset.downloadUrl}
+                      className="inline-flex items-center px-2 text-xs font-semibold text-primary hover:underline"
                     >
-                      {copiedKey === asset.objectKey ? "Copied!" : "Copy Key"}
-                    </button>
+                      Watermarked copy
+                    </a>
+                    {canDelete && (
+                      <Button size="sm" variant="ghost" disabled={isDeleting} onClick={() => handleDelete(asset)}>
+                        Delete
+                      </Button>
+                    )}
                   </div>
                 </div>
               </div>

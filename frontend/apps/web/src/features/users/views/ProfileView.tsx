@@ -1,12 +1,12 @@
 import React from "react";
-import { getSession } from "@/lib/auth";
-import { getUserById } from "../server/userStore";
+import { requireAuth } from "@/lib/auth";
+import { getOwnAccount } from "../server/userQueries";
 import { ProfileClient } from "../components/ProfileClient";
 
 /** The signed-in account's own profile page (Admin and Editors). */
 export async function ProfileView() {
-  const session = await getSession();
-  const user = session ? getUserById(session.user.id) : null;
+  const session = await requireAuth();
+  const user = await getOwnAccount(session.token);
 
   return (
     <div className="space-y-6">
@@ -19,11 +19,7 @@ export async function ProfileView() {
         </p>
       </div>
 
-      {user ? (
-        <ProfileClient user={user} />
-      ) : (
-        <p className="text-sm text-muted-foreground">Please sign in to see your profile.</p>
-      )}
+      <ProfileClient user={user} />
     </div>
   );
 }

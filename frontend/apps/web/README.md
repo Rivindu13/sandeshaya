@@ -35,7 +35,7 @@ src/
 │   ├── ui/               # Button, Badge, Card, Input, Textarea, Dialog, Skeleton
 │   └── layout/           # Masthead, CategoryNav, MobileDrawer, Footer, AdminLayout, SiteLayout
 ├── hooks/                # Cross-feature hooks (useDebounce, useScrollLock, useMediaQuery)
-├── lib/                  # Utilities (auth, db, media-client, safe-action, metadata)
+├── lib/                  # Utilities (auth, media-client, safe-action, metadata)
 ├── types/                # Shared application types
 └── constants/            # Typed routes, categories, and roles
 ```

@@ -1,20 +1,22 @@
+/** One uploaded photo, as GET/POST /api/v1/cms/media return it. */
 export interface MediaAsset {
   id: string;
-  articleId?: string | null;
+  /** What articles store to refer to the photo: "uploads/<id>". */
   objectKey: string;
-  rendition: "original" | "article" | "thumbnail" | "watermarked";
+  originalFilename: string | null;
   mimeType: string;
   byteSize: number;
-  width?: number | null;
-  height?: number | null;
-  photographerName?: string | null;
-  creditLine?: string | null;
-  processingStatus: "quarantine" | "processing" | "ready" | "failed";
+  width: number;
+  height: number;
+  creditLine: string | null;
+  uploadedBy: string | null;
+  /** True when an article uses it (it can't be deleted then). */
+  inUse: boolean;
   createdAt: string;
+  /** Website paths of the processed copies. */
+  url: string;
+  thumbnailUrl: string;
+  downloadUrl: string;
 }
 
-export interface UploadUrlResponse {
-  uploadUrl: string;
-  objectKey: string;
-  expiresInSeconds: number;
-}
+export type MediaRendition = "article" | "thumb" | "download";
